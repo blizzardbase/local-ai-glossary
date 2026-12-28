@@ -1,0 +1,763 @@
+[
+  {
+    "id": "prefill",
+    "term": "Prefill",
+    "aka": [
+      "prompt processing"
+    ],
+    "category": "serving",
+    "short": "The phase when the model processes the prompt tokens and prepares the state needed to start generating. It can skip work for a prefix already held in cache.",
+    "why": "A long uncached prompt can make the first token take a while to arrive.",
+    "related": [
+      "decode",
+      "ttft",
+      "prefix-caching",
+      "chunked-prefill",
+      "context-length"
+    ]
+  },
+  {
+    "id": "decode",
+    "term": "Decode",
+    "aka": [
+      "generation"
+    ],
+    "category": "serving",
+    "short": "The phase when the model generates the continuation. Each token depends on the input and the tokens already generated. Ordinary decoding adds one token per step for a request.",
+    "why": "Decode speed determines how fast a reply appears after it starts. Engines can batch requests or use speculation to get more tokens out of a step.",
+    "related": [
+      "prefill",
+      "tokens-per-second",
+      "memory-bandwidth",
+      "speculative-decoding"
+    ]
+  },
+  {
+    "id": "ttft",
+    "term": "TTFT",
+    "aka": [
+      "time to first token"
+    ],
+    "category": "serving",
+    "short": "Time to first token. From the client's point of view, it is the time from sending the request to receiving the first generated token.",
+    "why": "You feel it as dead air. It can include network time, queuing and prompt processing, so timing each part helps explain a slow start.",
+    "related": [
+      "prefill",
+      "decode",
+      "cold-and-warm",
+      "queue-time"
+    ]
+  },
+  {
+    "id": "tokens-per-second",
+    "term": "Tokens per second",
+    "aka": [
+      "tok/s",
+      "TPS"
+    ],
+    "category": "serving",
+    "short": "The number of tokens processed or generated per second. A speed figure should say whether it measures prompt processing, one reply or the combined rate across requests.",
+    "why": "Prompt and reply lengths, concurrency and what is counted can all change the reported speed.",
+    "related": [
+      "decode",
+      "single-stream",
+      "workload",
+      "engine-decode-rate"
+    ]
+  },
+  {
+    "id": "engine-decode-rate",
+    "term": "Engine decode rate",
+    "aka": [
+      "step rate"
+    ],
+    "category": "serving",
+    "short": "A generation speed measured inside the serving engine. The timing can use engine steps or tokens emitted over an internal time window, depending on the metric.",
+    "why": "It answers a different question from timing a request from a client. Check the time window, what the rate counts and whether it includes several requests.",
+    "related": [
+      "tokens-per-second",
+      "single-stream",
+      "workload",
+      "measurement-method"
+    ]
+  },
+  {
+    "id": "single-stream",
+    "term": "Single stream and aggregate throughput",
+    "aka": [
+      "aggregate throughput"
+    ],
+    "category": "serving",
+    "short": "Single stream speed is the rate one request receives tokens. Aggregate throughput is the combined token rate across requests over a measurement period.",
+    "why": "Batching can raise the combined rate even while a particular request takes longer. Which number matters depends on whether you are measuring a conversation or a service.",
+    "related": [
+      "tokens-per-second",
+      "concurrency",
+      "batch-size"
+    ]
+  },
+  {
+    "id": "workload",
+    "term": "Workload",
+    "aka": [
+      "content mix"
+    ],
+    "category": "serving",
+    "short": "The mix of work sent to a server, including prompt and output lengths, content and how requests arrive.",
+    "why": "Two workloads can have different cache use and drafting acceptance even on the same server. Measure requests like the ones you need to serve.",
+    "related": [
+      "tokens-per-second",
+      "acceptance-rate",
+      "benchmark",
+      "engine-decode-rate"
+    ]
+  },
+  {
+    "id": "batch-size",
+    "term": "Batch size",
+    "aka": [
+      "batching"
+    ],
+    "category": "serving",
+    "short": "How many items an engine groups into one pass. For a model server, a batch can contain several active sequences or pieces of their prompts.",
+    "why": "Grouping work can reuse the weights across requests. Larger batches can improve total throughput while affecting wait times or how often each request gets another token.",
+    "related": [
+      "continuous-batching",
+      "concurrency",
+      "single-stream",
+      "max-num-seqs"
+    ]
+  },
+  {
+    "id": "continuous-batching",
+    "term": "Continuous batching",
+    "aka": [
+      "in flight batching"
+    ],
+    "category": "serving",
+    "short": "Updating the batch as generation runs, so the engine can admit new work between steps while other requests continue.",
+    "why": "It lets available batch slots do useful work without waiting for the slowest request to finish.",
+    "related": [
+      "batch-size",
+      "concurrency",
+      "queue-time",
+      "vllm"
+    ]
+  },
+  {
+    "id": "concurrency",
+    "term": "Concurrency",
+    "aka": [
+      "parallel requests"
+    ],
+    "category": "serving",
+    "short": "How many separate requests the server is handling at once. It describes demand, where batch size describes how the engine groups that demand.",
+    "why": "More concurrent work can improve overall throughput. It can also increase queuing or slow individual streams once they compete for limited capacity.",
+    "related": [
+      "batch-size",
+      "single-stream",
+      "max-num-seqs",
+      "continuous-batching"
+    ]
+  },
+  {
+    "id": "max-num-seqs",
+    "term": "Max sequences",
+    "aka": [
+      "--max-num-seqs",
+      "--parallel",
+      "max_running_requests"
+    ],
+    "category": "serving",
+    "short": "In vLLM, the largest number of sequences the scheduler can process in one iteration. Other engines have similar controls with different names and details.",
+    "why": "It limits how much work runs together. Lowering it can reduce pressure on memory, but it does not automatically raise the model's context limit.",
+    "related": [
+      "concurrency",
+      "kv-cache",
+      "queue-time",
+      "batch-size"
+    ]
+  },
+  {
+    "id": "queue-time",
+    "term": "Queue time",
+    "aka": [
+      "waiting time"
+    ],
+    "category": "serving",
+    "short": "How long a request sat waiting before the server started working on it, as distinct from how long the work itself took.",
+    "why": "Long queue time shows that work waited to be scheduled. A short queue still leaves open the possibility that prompt processing or generation itself is slow.",
+    "related": [
+      "max-num-seqs",
+      "concurrency",
+      "ttft",
+      "continuous-batching"
+    ]
+  },
+  {
+    "id": "prefix-caching",
+    "term": "Prefix caching",
+    "aka": [
+      "automatic prefix caching",
+      "APC"
+    ],
+    "category": "serving",
+    "short": "Keeping the attention cache for the beginning of an earlier prompt so a request with the same starting tokens can reuse that work.",
+    "why": "It can shorten the wait before a reply begins. It saves prompt processing for the part that matches and is still available in the cache.",
+    "related": [
+      "kv-cache",
+      "cache-hit-rate",
+      "cold-and-warm",
+      "radix-cache",
+      "prefill"
+    ]
+  },
+  {
+    "id": "radix-cache",
+    "term": "Radix cache",
+    "aka": [
+      "radix tree cache"
+    ],
+    "category": "serving",
+    "short": "One way of implementing prefix caching, storing shared beginnings as a tree so many conversations that start alike can share the same digested work.",
+    "why": "It makes reuse work across conversations rather than only within one, which suits an agent that sends the same long instructions on every turn.",
+    "related": [
+      "prefix-caching",
+      "kv-cache",
+      "sglang",
+      "cache-hit-rate"
+    ]
+  },
+  {
+    "id": "cache-hit-rate",
+    "term": "Cache hit rate",
+    "aka": [
+      "prefix cache hit"
+    ],
+    "category": "serving",
+    "short": "The fraction of eligible prompt tokens or cache lookups that could reuse existing state. Check which unit the server uses.",
+    "why": "A high hit rate can still leave more new tokens to process on a long prompt than a lower hit rate on a short prompt.",
+    "related": [
+      "prefix-caching",
+      "cold-and-warm",
+      "context-compaction",
+      "agent-harness"
+    ]
+  },
+  {
+    "id": "cold-and-warm",
+    "term": "Cold and warm",
+    "aka": [
+      "cold prefill",
+      "warm prefill"
+    ],
+    "category": "serving",
+    "short": "For prompt caching, a cold request has no relevant state to reuse. A warm request can reuse some of the prompt state already in the cache.",
+    "why": "That reuse can cut the wait for the first token. Report how much matched so readers can tell what the timing represents.",
+    "related": [
+      "prefix-caching",
+      "prefill",
+      "ttft",
+      "prompt-reuse-trap"
+    ]
+  },
+  {
+    "id": "prompt-reuse-trap",
+    "term": "Prompt reuse trap",
+    "aka": [
+      "measuring warm by accident"
+    ],
+    "category": "method",
+    "short": "Repeating a benchmark prompt and getting faster results because the server reuses its cached prefix.",
+    "why": "When measuring fresh prompt work, disable reuse or check the hit count. When measuring warm performance, state what was reused.",
+    "related": [
+      "cold-and-warm",
+      "prefix-caching",
+      "measurement-method",
+      "baseline"
+    ]
+  },
+  {
+    "id": "chunked-prefill",
+    "term": "Chunked prefill",
+    "aka": [
+      "--max-num-batched-tokens"
+    ],
+    "category": "serving",
+    "short": "Splitting a long prompt into smaller pieces that the server can schedule alongside generation work for other requests.",
+    "why": "It can give active replies steadier progress. The chunk size affects the balance between the first token wait and the gaps between later tokens.",
+    "related": [
+      "prefill",
+      "continuous-batching",
+      "queue-time"
+    ]
+  },
+  {
+    "id": "cuda-graphs",
+    "term": "CUDA graphs",
+    "aka": [
+      "graph capture"
+    ],
+    "category": "serving",
+    "short": "Describing a set of GPU operations and their dependencies as a graph that can be launched repeatedly. A program can build the graph or capture operations as it runs.",
+    "why": "Replaying a graph reduces the CPU work of launching many small operations again, which can matter for short generation steps.",
+    "related": [
+      "eager-mode",
+      "kernel",
+      "decode"
+    ]
+  },
+  {
+    "id": "eager-mode",
+    "term": "Eager mode",
+    "aka": [
+      "--enforce-eager"
+    ],
+    "category": "serving",
+    "short": "Running operations as they are issued. In vLLM, enforcing eager mode turns off CUDA graph replay for model execution.",
+    "why": "It can help when graph capture is unsupported or takes too much memory for a setup, though issuing operations individually can cost time.",
+    "related": [
+      "cuda-graphs",
+      "kernel",
+      "gpu-memory-utilisation"
+    ]
+  },
+  {
+    "id": "streaming",
+    "term": "Streaming",
+    "aka": [
+      "SSE",
+      "stream=true"
+    ],
+    "category": "serving",
+    "short": "Sending the reply back piece by piece as it is generated, rather than waiting for the whole answer to finish.",
+    "why": "This is what makes a reply feel responsive. Counting the pieces is not the same as counting tokens, since one piece can carry several, which has produced badly wrong speed figures.",
+    "related": [
+      "ttft",
+      "tokens-per-second",
+      "measurement-method",
+      "openai-compatible"
+    ]
+  },
+  {
+    "id": "speculative-decoding",
+    "term": "Speculative decoding",
+    "aka": [
+      "speculation",
+      "spec decode"
+    ],
+    "category": "speculation",
+    "short": "A way to generate faster by proposing several tokens and checking them together with the target model. The proposals can come from a smaller model, an extra prediction head or a lookup.",
+    "why": "Accepted guesses can cut the number of target model passes. Exact speculative sampling preserves output probabilities, while individual sampled replies can differ.",
+    "related": [
+      "draft-model",
+      "acceptance-rate",
+      "verification",
+      "accept-length",
+      "target-model"
+    ]
+  },
+  {
+    "id": "draft-model",
+    "term": "Draft model",
+    "aka": [
+      "drafter"
+    ],
+    "category": "speculation",
+    "short": "A model that proposes future tokens for a target model to check. Some methods use part of the target model as the drafter instead of loading a separate model.",
+    "why": "The guesses need to be cheap and correct often enough to make up for drafting and verification overhead.",
+    "related": [
+      "speculative-decoding",
+      "target-model",
+      "mtp",
+      "eagle",
+      "acceptance-rate"
+    ]
+  },
+  {
+    "id": "target-model",
+    "term": "Target model",
+    "aka": [
+      "the big model"
+    ],
+    "category": "speculation",
+    "short": "The model you want to generate from. It scores the drafter's proposed tokens and supplies the probabilities used to verify or replace them.",
+    "why": "An exact speculative sampler preserves the target's output distribution. Matching a particular sampled reply is a separate question.",
+    "related": [
+      "draft-model",
+      "verification",
+      "speculative-decoding"
+    ]
+  },
+  {
+    "id": "verification",
+    "term": "Verification",
+    "aka": [
+      "accept or reject"
+    ],
+    "category": "speculation",
+    "short": "The step where the target model scores the proposed tokens. In standard speculative sampling, verification keeps the accepted prefix, then uses a correction token if it encounters a rejection.",
+    "why": "The model can advance by several tokens when many guesses pass. Rejected proposals still cost time to produce and score.",
+    "related": [
+      "speculative-decoding",
+      "rejection-sampling",
+      "target-model",
+      "acceptance-rate"
+    ]
+  },
+  {
+    "id": "rejection-sampling",
+    "term": "Rejection sampling",
+    "aka": [],
+    "category": "speculation",
+    "short": "The precise statistical procedure for accepting or rejecting a guessed token so that the final output has exactly the same distribution as if no guessing had happened.",
+    "why": "This is the mathematics behind the guarantee. Implemented wrongly, the output changes subtly rather than failing loudly, which is very hard to notice.",
+    "related": [
+      "verification",
+      "greedy-vs-probabilistic",
+      "speculative-decoding",
+      "splicing"
+    ]
+  },
+  {
+    "id": "acceptance-rate",
+    "term": "Acceptance rate",
+    "aka": [
+      "acceptance"
+    ],
+    "category": "speculation",
+    "short": "The fraction of proposed draft tokens accepted by the target model. It varies with the drafter, the number of guesses and the workload.",
+    "why": "Measure it alongside speed. A high acceptance rate can still cost more time than it saves if the drafter is expensive.",
+    "related": [
+      "accept-length",
+      "speculative-decoding",
+      "workload",
+      "ab-test"
+    ]
+  },
+  {
+    "id": "accept-length",
+    "term": "Acceptance length",
+    "aka": [
+      "accept length",
+      "tokens per step",
+      "mean accept length"
+    ],
+    "category": "speculation",
+    "short": "The average number of tokens emitted per verification step. One common definition includes the token supplied by the verifier, so an average of one means no draft tokens were accepted.",
+    "why": "Longer accepted runs can reduce the number of target passes, but overall speed also depends on the cost of each drafting and verification step.",
+    "related": [
+      "acceptance-rate",
+      "speculative-decoding",
+      "tokens-per-second",
+      "num-speculative-tokens"
+    ]
+  },
+  {
+    "id": "num-speculative-tokens",
+    "term": "Number of speculative tokens",
+    "aka": [
+      "num_speculative_tokens",
+      "draft depth"
+    ],
+    "category": "speculation",
+    "short": "How many tokens the engine asks the drafter to propose ahead of the current position. Some engines can adjust the number at runtime.",
+    "why": "More guesses can produce longer accepted runs, but extra guesses also cost work. Measure the tradeoff for the method and prompts in use.",
+    "related": [
+      "accept-length",
+      "draft-model",
+      "acceptance-rate"
+    ]
+  },
+  {
+    "id": "mtp",
+    "term": "MTP",
+    "aka": [
+      "multi token prediction",
+      "NEXTN"
+    ],
+    "category": "speculation",
+    "short": "Multi token prediction. Some models are trained to predict several upcoming tokens, for example with additional prediction modules.",
+    "why": "An engine can sometimes use those modules to draft guesses for the main model to verify, without a separate full draft model.",
+    "related": [
+      "draft-model",
+      "eagle",
+      "dflash",
+      "speculative-decoding"
+    ]
+  },
+  {
+    "id": "eagle",
+    "term": "EAGLE",
+    "aka": [
+      "EAGLE-3"
+    ],
+    "category": "speculation",
+    "short": "A family of drafting methods that reuse features from the target model. Early EAGLE predicts features for the next step. EAGLE 3 combines features from several layers and predicts tokens directly.",
+    "why": "Reusing those features gives the drafter information it would otherwise have to compute. Speed still depends on the target and the workload.",
+    "related": [
+      "mtp",
+      "draft-model",
+      "dflash",
+      "speculative-decoding"
+    ]
+  },
+  {
+    "id": "dflash",
+    "term": "DFlash and DFlash2",
+    "aka": [
+      "DFlash2"
+    ],
+    "category": "speculation",
+    "short": "DFlash uses a small diffusion model to draft a block of tokens in parallel, using features from the target model. DFlash2 adds short range links between draft positions and can offer multiple candidate tokens at each position.",
+    "why": "The target model checks the guesses before they are used. Drafting a block in one pass can reduce the overhead of guessing one token at a time.",
+    "related": [
+      "mtp",
+      "eagle",
+      "dspark",
+      "acceptance-rate",
+      "draft-model"
+    ]
+  },
+  {
+    "id": "dspark",
+    "term": "DSpark",
+    "aka": [],
+    "category": "speculation",
+    "short": "A drafting method that proposes tokens in parallel and adjusts guesses using information about the preceding token. It also estimates confidence to choose how much of the draft to send for verification.",
+    "why": "The aim is to keep much of the speed of parallel drafting while wasting less work on guesses likely to fail.",
+    "related": [
+      "sglang",
+      "speculative-decoding",
+      "dflash",
+      "mtp"
+    ]
+  },
+  {
+    "id": "lookup-drafting",
+    "term": "Lookup drafting",
+    "aka": [
+      "prompt lookup decoding"
+    ],
+    "category": "speculation",
+    "short": "Proposing guesses by searching text already seen for a matching sequence, rather than running any extra model to predict them.",
+    "why": "It avoids running a separate draft model. Searching for matches still takes time.",
+    "related": [
+      "ngram-drafting",
+      "draft-model",
+      "speculative-decoding"
+    ]
+  },
+  {
+    "id": "ngram-drafting",
+    "term": "n-gram drafting",
+    "aka": [
+      "ngram"
+    ],
+    "category": "speculation",
+    "short": "Matching a short sequence in the current context to one that appeared earlier, then proposing the tokens that followed the earlier match.",
+    "why": "It is useful for repeated text and can work without a draft model. If there is no useful match, it has no continuation to copy.",
+    "related": [
+      "lookup-drafting",
+      "draft-model",
+      "speculative-decoding"
+    ]
+  },
+  {
+    "id": "greedy-vs-probabilistic",
+    "term": "Greedy and probabilistic drafting",
+    "aka": [
+      "draft_sample_method"
+    ],
+    "category": "speculation",
+    "short": "A setting for how the drafter picks its guesses: greedy always proposes the single most likely token, probabilistic samples with some randomness.",
+    "why": "Exact verification accounts for how proposals were selected. The setting can change how often guesses pass and how much work it takes to make them.",
+    "related": [
+      "rejection-sampling",
+      "splicing",
+      "draft-model",
+      "one-variable-at-a-time"
+    ]
+  },
+  {
+    "id": "spec-prefill-cost",
+    "term": "The prefill cost of speculation",
+    "aka": [],
+    "category": "speculation",
+    "short": "Some speculative setups also need to prepare prompt state for a draft model before generation begins. Lookup methods do not run a separate model on the prompt.",
+    "why": "Extra work up front can offset faster generation. Measure the first token wait and the decode rate separately to see the tradeoff.",
+    "related": [
+      "speculative-decoding",
+      "prefill",
+      "cold-and-warm",
+      "ab-test"
+    ]
+  },
+  {
+    "id": "temperature",
+    "term": "Temperature",
+    "aka": [
+      "temp"
+    ],
+    "category": "dials",
+    "short": "A setting that changes how strongly the model favours its highest scoring next tokens. A lower positive temperature concentrates the odds, while many engines treat zero as greedy selection.",
+    "why": "Higher values can give more varied replies. Greedy selection alone does not guarantee identical output across different runtimes or hardware.",
+    "related": [
+      "sampling",
+      "deterministic-output",
+      "top-p",
+      "top-k"
+    ]
+  },
+  {
+    "id": "sampling",
+    "term": "Sampling",
+    "aka": [
+      "sampling parameters"
+    ],
+    "category": "dials",
+    "short": "Choosing a token by drawing from the model's predicted distribution. Sampling settings can adjust the odds or narrow the set of tokens that can be drawn.",
+    "why": "The same model and prompt can produce different replies when you change these settings.",
+    "related": [
+      "temperature",
+      "top-p",
+      "top-k",
+      "min-p",
+      "repetition-penalty"
+    ]
+  },
+  {
+    "id": "top-p",
+    "term": "top-p",
+    "aka": [
+      "nucleus sampling"
+    ],
+    "category": "dials",
+    "short": "Keeping the most likely tokens until their cumulative probability reaches or exceeds p, then sampling from that set.",
+    "why": "The number of choices adapts to how concentrated the probabilities are.",
+    "related": [
+      "top-k",
+      "min-p",
+      "sampling",
+      "temperature"
+    ]
+  },
+  {
+    "id": "top-k",
+    "term": "top-k",
+    "aka": [],
+    "category": "dials",
+    "short": "A filter that ranks possible next tokens by score and uses position k as the cutoff before sampling.",
+    "why": "The setting gives you a direct way to limit the choices. Some implementations keep extra tokens when scores tie at the cutoff.",
+    "related": [
+      "top-p",
+      "min-p",
+      "sampling"
+    ]
+  },
+  {
+    "id": "min-p",
+    "term": "min-p",
+    "aka": [],
+    "category": "dials",
+    "short": "A filter that keeps tokens whose probability is at least a chosen fraction of the most probable token's probability.",
+    "why": "The cutoff is higher when the best token is strongly favoured. How it compares with other filters depends on the distribution and the settings.",
+    "related": [
+      "top-p",
+      "top-k",
+      "sampling"
+    ]
+  },
+  {
+    "id": "repetition-penalty",
+    "term": "Repetition penalty",
+    "aka": [
+      "repeat penalty"
+    ],
+    "category": "dials",
+    "short": "A setting that makes previously seen tokens less likely. A repetition penalty can use whether a token has appeared, while some other penalties use how often it appeared.",
+    "why": "It can reduce unwanted loops but also discourage valid repetition, for example when the same identifier needs to appear several times in code.",
+    "related": [
+      "sampling",
+      "degeneration",
+      "speculative-decoding"
+    ]
+  },
+  {
+    "id": "deterministic-output",
+    "term": "Deterministic output",
+    "aka": [
+      "reproducible output"
+    ],
+    "category": "dials",
+    "short": "Producing exactly the same output for the same input under specified conditions. Greedy selection or a fixed seed can help, but the engine also needs to run reproducibly.",
+    "why": "It makes output differences easier to trace. Keep track of the engine version, hardware and sampling settings when checking if a result repeats.",
+    "related": [
+      "temperature",
+      "reproducer",
+      "sampling"
+    ]
+  },
+  {
+    "id": "thinking-mode",
+    "term": "Thinking mode",
+    "aka": [
+      "enable_thinking",
+      "reasoning effort"
+    ],
+    "category": "dials",
+    "short": "A model or API setting that allows or controls extra reasoning work before the final answer. Some systems decide how much reasoning to use automatically.",
+    "why": "More reasoning can help on difficult tasks, but it can consume more tokens and time. The effect varies by model and task.",
+    "related": [
+      "reasoning-tokens",
+      "chain-of-thought",
+      "reasoning-parser",
+      "sampling"
+    ]
+  },
+  {
+    "id": "reasoning-tokens",
+    "term": "Reasoning tokens",
+    "aka": [
+      "thinking tokens"
+    ],
+    "category": "dials",
+    "short": "Tokens a model generates while working through a request. What you can see and how those tokens count towards limits depend on the model and API.",
+    "why": "When reasoning and the visible answer share an output limit, reasoning can use up that allowance before the model returns an answer.",
+    "related": [
+      "thinking-mode",
+      "chain-of-thought",
+      "finish-reason"
+    ]
+  },
+  {
+    "id": "chain-of-thought",
+    "term": "Chain of thought",
+    "aka": [
+      "CoT"
+    ],
+    "category": "dials",
+    "short": "A sequence of reasoning steps a model produces on the way to an answer. It can be prompted explicitly, and some models generate it as part of their normal response.",
+    "why": "It can give a reader steps to check, but even a convincing explanation can omit what influenced the answer or contain a mistake.",
+    "related": [
+      "thinking-mode",
+      "reasoning-tokens",
+      "hallucination"
+    ]
+  },
+  {
+    "id": "finish-reason",
+    "term": "Finish reason",
+    "aka": [
+      "stop reason"
+    ],
+    "category": "dials",
+    "short": "A response field that says why generation ended. Depending on the API, it may report a natural stop or stop marker, a length limit, a tool call or a content filter.",
+    "why": "It helps tell whether a short response hit a limit or ended for another reason. A natural stop does not establish that the answer is correct.",
+    "related": [
+      "reasoning-tokens",
+      "streaming",
+      "degeneration"
+    ]
+  }
+]

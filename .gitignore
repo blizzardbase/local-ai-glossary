@@ -1,0 +1,16 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# dependencies and build output
+node_modules/
+.vercel/
+.next/
+dist/
+build/
+
+# scratch
+*.log
+.DS_Store
+__pycache__/

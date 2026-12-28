@@ -1,0 +1,3918 @@
+{
+ "version": 1,
+ "count": 242,
+ "categories": [
+  {
+   "id": "foundations",
+   "name": "Starting points",
+   "blurb": "The words everything else is built out of."
+  },
+  {
+   "id": "model-shape",
+   "name": "How a model is built",
+   "blurb": "Layers, attention, experts and context."
+  },
+  {
+   "id": "precision",
+   "name": "Precision and shrinking",
+   "blurb": "Bit formats, quantisation and file formats."
+  },
+  {
+   "id": "memory",
+   "name": "Memory",
+   "blurb": "Where the model sits and what runs out first."
+  },
+  {
+   "id": "chips",
+   "name": "Chips",
+   "blurb": "What the hardware is and what the numbers mean."
+  },
+  {
+   "id": "wiring",
+   "name": "Joining machines",
+   "blurb": "Splitting one model across more than one box."
+  },
+  {
+   "id": "engines",
+   "name": "Engines and tools",
+   "blurb": "The software that actually serves a model."
+  },
+  {
+   "id": "serving",
+   "name": "Speed and serving",
+   "blurb": "Where the time goes and how it is measured."
+  },
+  {
+   "id": "speculation",
+   "name": "Speculative decoding",
+   "blurb": "Guessing ahead to make a model type faster."
+  },
+  {
+   "id": "dials",
+   "name": "Dials you can turn",
+   "blurb": "Sampling, temperature and thinking."
+  },
+  {
+   "id": "behaviour",
+   "name": "Model behaviour",
+   "blurb": "Training, tuning and what a model claims about itself."
+  },
+  {
+   "id": "agents",
+   "name": "Agents and harnesses",
+   "blurb": "Tool calling and the software you type into."
+  },
+  {
+   "id": "failures",
+   "name": "When it goes wrong",
+   "blurb": "The failure shapes worth recognising on sight."
+  },
+  {
+   "id": "scoring",
+   "name": "Scoring and benchmarks",
+   "blurb": "How models get compared, and the limits of that."
+  },
+  {
+   "id": "method",
+   "name": "Knowing something is true",
+   "blurb": "How to measure so the answer means anything."
+  },
+  {
+   "id": "licensing",
+   "name": "Licensing",
+   "blurb": "What you are allowed to do with a model."
+  }
+ ],
+ "terms": [
+  {
+   "id": "ethernet-200gbe",
+   "term": "200 GbE",
+   "aka": [
+    "200 gigabit ethernet"
+   ],
+   "category": "wiring",
+   "short": "Ethernet with a nominal rate of 200 gigabits per second. Useful data throughput is lower once protocol overhead is counted.",
+   "why": "It can help move data between machines running one model. Whether the split pays off depends on the communication pattern, latency and how much capacity it adds.",
+   "related": [
+    "roce",
+    "rdma",
+    "tensor-parallelism",
+    "all-reduce"
+   ]
+  },
+  {
+   "id": "ab-test",
+   "term": "A/B test",
+   "aka": [
+    "arm",
+    "controlled comparison"
+   ],
+   "category": "method",
+   "short": "A controlled comparison of two versions or settings. Assigning trials randomly or alternating comparable runs can help limit the effect of background changes.",
+   "why": "With repeated trials you can see whether a measured difference is larger than normal variation.",
+   "related": [
+    "one-variable-at-a-time",
+    "baseline",
+    "falsifier",
+    "autotune-lottery"
+   ]
+  },
+  {
+   "id": "abliterated-model",
+   "term": "Abliterated model",
+   "aka": [
+    "abliteration"
+   ],
+   "category": "precision",
+   "short": "A model modified by removing parts of a learned response pattern to make it refuse requests less often.",
+   "why": "It can still refuse some requests, and its behaviour can differ from the original in other ways.",
+   "related": [
+    "checkpoint",
+    "fine-tuning",
+    "self-description"
+   ]
+  },
+  {
+   "id": "accept-length",
+   "term": "Acceptance length",
+   "aka": [
+    "accept length",
+    "tokens per step",
+    "mean accept length"
+   ],
+   "category": "speculation",
+   "short": "The average number of tokens emitted per verification step. One common definition includes the token supplied by the verifier, so an average of one means no draft tokens were accepted.",
+   "why": "Longer accepted runs can reduce the number of target passes, but overall speed also depends on the cost of each drafting and verification step.",
+   "related": [
+    "acceptance-rate",
+    "speculative-decoding",
+    "tokens-per-second",
+    "num-speculative-tokens"
+   ]
+  },
+  {
+   "id": "acceptance-rate",
+   "term": "Acceptance rate",
+   "aka": [
+    "acceptance"
+   ],
+   "category": "speculation",
+   "short": "The fraction of proposed draft tokens accepted by the target model. It varies with the drafter, the number of guesses and the workload.",
+   "why": "Measure it alongside speed. A high acceptance rate can still cost more time than it saves if the drafter is expensive.",
+   "related": [
+    "accept-length",
+    "speculative-decoding",
+    "workload",
+    "ab-test"
+   ]
+  },
+  {
+   "id": "activations",
+   "term": "Activations",
+   "aka": [
+    "weights vs activations"
+   ],
+   "category": "foundations",
+   "short": "The intermediate numbers produced as input passes through the model's layers. They depend on the input, while the weights stay the same from one request to the next.",
+   "why": "Activations and weights can be stored at different precisions. Some compression methods examine activations to work out where rounding the weights would do the most damage.",
+   "related": [
+    "weights",
+    "w4a16"
+   ]
+  },
+  {
+   "id": "active-parameters",
+   "term": "Active parameters per token",
+   "aka": [
+    "active params",
+    "A3B",
+    "A10B"
+   ],
+   "category": "model-shape",
+   "short": "How many parameters a mixture of experts model uses to process one token, including the chosen experts and work shared by all tokens. The fraction varies by model.",
+   "why": "It helps estimate work per token. Speed also depends on memory traffic, routing and how many requests run together.",
+   "related": [
+    "mixture-of-experts",
+    "billions-of-parameters",
+    "dense-model"
+   ]
+  },
+  {
+   "id": "agent-harness",
+   "term": "Agent harness",
+   "aka": [
+    "harness"
+   ],
+   "category": "agents",
+   "short": "The software that runs the agent's loop. It assembles context and messages, manages tool calls and decides how results are returned to the model.",
+   "why": "The harness affects which files and tools the model can work with, what gets sent to the model and when the agent stops.",
+   "related": [
+    "agentic-loop",
+    "inference-engine",
+    "tool-calling",
+    "worktree"
+   ]
+  },
+  {
+   "id": "agentic-coding",
+   "term": "Agentic coding",
+   "aka": [
+    "agent coding"
+   ],
+   "category": "agents",
+   "short": "Using an agent to work on a codebase by reading files, making edits and running tools such as tests over several steps.",
+   "why": "The model and its tools have to work together. A chat answer and a completed change measure different skills.",
+   "related": [
+    "agentic-loop",
+    "agent-harness",
+    "worktree",
+    "context-window"
+   ]
+  },
+  {
+   "id": "agentic-loop",
+   "term": "Agentic loop",
+   "aka": [
+    "agent loop"
+   ],
+   "category": "agents",
+   "short": "The repeated cycle of asking a model what to do, running an approved tool if requested, and returning the result to the model. It ends when the task finishes or reaches a limit.",
+   "why": "This lets an agent use the result of one action to decide whether to edit a file, try another step or give a final answer.",
+   "related": [
+    "tool-calling",
+    "agent-harness",
+    "prefix-caching",
+    "context-pressure"
+   ]
+  },
+  {
+   "id": "all-reduce",
+   "term": "All reduce",
+   "aka": [
+    "allreduce"
+   ],
+   "category": "wiring",
+   "short": "An operation that combines values from all participants, for example by adding them, and gives every participant the combined result.",
+   "why": "Some tensor parallel layers use it to join partial results. How much time it takes depends on the data size and the links in the group.",
+   "related": [
+    "nccl",
+    "tensor-parallelism",
+    "roce",
+    "memory-bandwidth"
+   ]
+  },
+  {
+   "id": "api-key",
+   "term": "API key",
+   "aka": [
+    "API credential"
+   ],
+   "category": "engines",
+   "short": "A credential issued for calling an API. Many services expect it in a request header and use it to decide what the caller is allowed to do.",
+   "why": "A missing or invalid key can produce an authentication error even while the service itself is running.",
+   "related": [
+    "tunnel",
+    "openai-compatible",
+    "environment-variable"
+   ]
+  },
+  {
+   "id": "attention",
+   "term": "Attention",
+   "aka": [
+    "self attention"
+   ],
+   "category": "model-shape",
+   "short": "A way for a model to combine information from different token positions, with a weight for how much each position contributes. A causal model can use the current token and the earlier tokens its attention pattern allows.",
+   "why": "Full attention has to consider more positions as the input grows. This can make long prompts expensive to process and long conversations expensive to cache.",
+   "related": [
+    "attention-head",
+    "kv-cache",
+    "full-vs-linear-attention",
+    "context-window"
+   ]
+  },
+  {
+   "id": "attention-head",
+   "term": "Attention head",
+   "aka": [
+    "heads",
+    "num_attention_heads"
+   ],
+   "category": "model-shape",
+   "short": "One of several attention computations that run alongside one another in a layer. Each can learn to use different parts of the token representations.",
+   "why": "The layer combines their outputs so it can draw on several patterns of relationships at once.",
+   "related": [
+    "attention",
+    "key-value-head",
+    "head-dimension",
+    "grouped-query-attention"
+   ]
+  },
+  {
+   "id": "autotune",
+   "term": "Autotune",
+   "aka": [
+    "kernel autotuning",
+    "AutoTuner"
+   ],
+   "category": "chips",
+   "short": "Measuring alternative kernels or configurations and choosing one for a particular operation and input shape.",
+   "why": "Tuning can add startup or warmup work. Some tools cache their choices and reuse them on later runs.",
+   "related": [
+    "kernel",
+    "autotune-lottery",
+    "jit-compile",
+    "weight-loading"
+   ]
+  },
+  {
+   "id": "autotune-lottery",
+   "term": "Autotune lottery",
+   "aka": [
+    "boot lottery"
+   ],
+   "category": "method",
+   "short": "An informal term for speed differences that can arise when separate tuning runs choose different kernels for the same workload.",
+   "why": "When comparing configurations, record the warmup and tuning conditions. Repeated runs help show whether the measured gap is stable.",
+   "related": [
+    "autotune",
+    "baseline",
+    "ab-test",
+    "kernel"
+   ]
+  },
+  {
+   "id": "awq",
+   "term": "AWQ",
+   "aka": [
+    "activation aware weight quantisation"
+   ],
+   "category": "precision",
+   "short": "Activation aware weight quantisation. It looks at model activations to identify important weight channels, then scales those channels before applying low bit quantisation.",
+   "why": "It aims to preserve more of the model's output quality than rounding weights without that information.",
+   "related": [
+    "int4",
+    "gptq",
+    "calibration",
+    "w4a16",
+    "marlin"
+   ]
+  },
+  {
+   "id": "baseline",
+   "term": "Baseline",
+   "aka": [
+    "control"
+   ],
+   "category": "method",
+   "short": "A reference result used for comparison, such as a run of the current configuration before you change it.",
+   "why": "A useful baseline records the workload and method. Repeat it if conditions may have changed enough to affect the comparison.",
+   "related": [
+    "ab-test",
+    "regression",
+    "measurement-method",
+    "autotune-lottery"
+   ]
+  },
+  {
+   "id": "batch-size",
+   "term": "Batch size",
+   "aka": [
+    "batching"
+   ],
+   "category": "serving",
+   "short": "How many items an engine groups into one pass. For a model server, a batch can contain several active sequences or pieces of their prompts.",
+   "why": "Grouping work can reuse the weights across requests. Larger batches can improve total throughput while affecting wait times or how often each request gets another token.",
+   "related": [
+    "continuous-batching",
+    "concurrency",
+    "single-stream",
+    "max-num-seqs"
+   ]
+  },
+  {
+   "id": "benchmark",
+   "term": "Benchmark",
+   "aka": [
+    "benchmarks"
+   ],
+   "category": "scoring",
+   "short": "A repeatable set of tasks or workloads with a scoring or measurement method. A benchmark can measure correctness, time, throughput or other properties.",
+   "why": "Check what it exercises and how it is scored before using the results to choose a model or server.",
+   "related": [
+    "swe-bench",
+    "eval-suite",
+    "reading-rule",
+    "hallucination"
+   ]
+  },
+  {
+   "id": "bf16",
+   "term": "BF16",
+   "aka": [
+    "bfloat16"
+   ],
+   "category": "precision",
+   "short": "A 16 bit floating point format with about the same numeric range as FP32. It gives up finer steps between nearby numbers compared with FP16.",
+   "why": "The wider range can help avoid overflow. You will see BF16 in training, published weights and inference.",
+   "related": [
+    "fp16",
+    "quantisation",
+    "checkpoint"
+   ]
+  },
+  {
+   "id": "billions-of-parameters",
+   "term": "Billions of parameters",
+   "aka": [
+    "27B",
+    "B count",
+    "model size in B"
+   ],
+   "category": "foundations",
+   "short": "A name like 27B describes a model with about 27 billion parameters.",
+   "why": "Two models with the same total can do different amounts of work per token. A sparse model, for instance, uses only some of its experts for any one token.",
+   "related": [
+    "parameters",
+    "active-parameters",
+    "mixture-of-experts"
+   ]
+  },
+  {
+   "id": "bind-mount",
+   "term": "Bind mount",
+   "aka": [
+    "volume mount",
+    "-v"
+   ],
+   "category": "engines",
+   "short": "Making a file or folder from the host machine appear inside a container, so the software inside sees your files instead of only its own.",
+   "why": "This is how weights get into a container without baking them in, and how a one file patch reaches somebody else's image without rebuilding it.",
+   "related": [
+    "docker",
+    "image-digest",
+    "patch"
+   ]
+  },
+  {
+   "id": "block-size",
+   "term": "Block size",
+   "aka": [
+    "page size",
+    "--block-size"
+   ],
+   "category": "memory",
+   "short": "Serving engines store the conversation cache in fixed size chunks rather than one continuous run, and this is how many tokens go in a chunk.",
+   "why": "Blocks let an engine allocate cache space as requests grow. The size can affect how much space is left unused in the last block and which kernels can use it.",
+   "related": [
+    "kv-cache",
+    "prefix-caching",
+    "vllm"
+   ]
+  },
+  {
+   "id": "cooling",
+   "term": "Blower and flow through cooling",
+   "aka": [
+    "GPU cooling"
+   ],
+   "category": "chips",
+   "short": "Two ways of moving air through a graphics card's cooler. A blower usually exhausts heated air out the rear bracket. Flow through designs let air pass through part of the card and into the case.",
+   "why": "In a machine with several cards, check where the heated air goes and how much clearance each cooler needs.",
+   "related": [
+    "tdp",
+    "gpu-clock"
+   ]
+  },
+  {
+   "id": "cache-hit-rate",
+   "term": "Cache hit rate",
+   "aka": [
+    "prefix cache hit"
+   ],
+   "category": "serving",
+   "short": "The fraction of eligible prompt tokens or cache lookups that could reuse existing state. Check which unit the server uses.",
+   "why": "A high hit rate can still leave more new tokens to process on a long prompt than a lower hit rate on a short prompt.",
+   "related": [
+    "prefix-caching",
+    "cold-and-warm",
+    "context-compaction",
+    "agent-harness"
+   ]
+  },
+  {
+   "id": "calibration",
+   "term": "Calibration",
+   "aka": [
+    "calibration set"
+   ],
+   "category": "precision",
+   "short": "Using representative inputs to measure the values a model produces before choosing settings for quantisation, such as scales or clipping ranges.",
+   "why": "Calibration gives the compressor examples of what the model sees in use. The right data and amount depend on the method and intended workload.",
+   "related": [
+    "awq",
+    "quantisation",
+    "modelopt",
+    "perplexity"
+   ]
+  },
+  {
+   "id": "chain-of-thought",
+   "term": "Chain of thought",
+   "aka": [
+    "CoT"
+   ],
+   "category": "dials",
+   "short": "A sequence of reasoning steps a model produces on the way to an answer. It can be prompted explicitly, and some models generate it as part of their normal response.",
+   "why": "It can give a reader steps to check, but even a convincing explanation can omit what influenced the answer or contain a mistake.",
+   "related": [
+    "thinking-mode",
+    "reasoning-tokens",
+    "hallucination"
+   ]
+  },
+  {
+   "id": "chat-template",
+   "term": "Chat template",
+   "aka": [
+    "jinja template",
+    "prompt format"
+   ],
+   "category": "agents",
+   "short": "The formatting rule that turns chat messages into the sequence a model reads. It can insert the role markers, message boundaries and tool descriptions the model expects.",
+   "why": "Using the wrong format can hurt output quality even if the server accepts the request.",
+   "related": [
+    "system-prompt",
+    "tool-call-parser",
+    "special-tokens",
+    "model-card"
+   ]
+  },
+  {
+   "id": "checkpoint",
+   "term": "Checkpoint",
+   "aka": [
+    "model checkpoint"
+   ],
+   "category": "foundations",
+   "short": "A saved snapshot of a model's learned state. A training checkpoint can also hold the information needed to resume training.",
+   "why": "Checkpoints of the same design can differ because they were saved at different points in training or prepared for different uses.",
+   "related": [
+    "weights",
+    "safetensors",
+    "abliterated-model",
+    "quantisation"
+   ]
+  },
+  {
+   "id": "chunked-prefill",
+   "term": "Chunked prefill",
+   "aka": [
+    "--max-num-batched-tokens"
+   ],
+   "category": "serving",
+   "short": "Splitting a long prompt into smaller pieces that the server can schedule alongside generation work for other requests.",
+   "why": "It can give active replies steadier progress. The chunk size affects the balance between the first token wait and the gaps between later tokens.",
+   "related": [
+    "prefill",
+    "continuous-batching",
+    "queue-time"
+   ]
+  },
+  {
+   "id": "client-drift",
+   "term": "Client drift",
+   "aka": [
+    "stale model picker"
+   ],
+   "category": "agents",
+   "short": "An informal name for a client and server getting out of sync, for example when a client keeps asking for a model name that has changed.",
+   "why": "Compare the name in the request with the current server configuration. The same label could refer to different weights after a server change.",
+   "related": [
+    "served-model-name",
+    "silent-failure",
+    "agent-harness"
+   ]
+  },
+  {
+   "id": "worker-first",
+   "term": "Cluster launch order",
+   "aka": [
+    "launch order"
+   ],
+   "category": "wiring",
+   "short": "The sequence in which a distributed service starts its head and worker processes. It depends on the launcher: for example, Ray's manual setup starts the head before the workers join.",
+   "why": "Use the order specified for your launcher, and check that all expected ranks have joined before sending requests.",
+   "related": [
+    "rendezvous",
+    "zombie-peer",
+    "nccl",
+    "world-size"
+   ]
+  },
+  {
+   "id": "cold-and-warm",
+   "term": "Cold and warm",
+   "aka": [
+    "cold prefill",
+    "warm prefill"
+   ],
+   "category": "serving",
+   "short": "For prompt caching, a cold request has no relevant state to reuse. A warm request can reuse some of the prompt state already in the cache.",
+   "why": "That reuse can cut the wait for the first token. Report how much matched so readers can tell what the timing represents.",
+   "related": [
+    "prefix-caching",
+    "prefill",
+    "ttft",
+    "prompt-reuse-trap"
+   ]
+  },
+  {
+   "id": "comfyui",
+   "term": "ComfyUI",
+   "aka": [],
+   "category": "engines",
+   "short": "An application for connecting processing steps as nodes in a visual workflow. The steps can load models, generate media or transform inputs and outputs.",
+   "why": "The same workflow can record the steps for producing images, video, audio or other outputs with supported nodes.",
+   "related": [
+    "inference-engine",
+    "gpu-memory-utilisation"
+   ]
+  },
+  {
+   "id": "compute-capability",
+   "term": "Compute capability",
+   "aka": [
+    "sm_90",
+    "SM90",
+    "sm_120",
+    "SM121"
+   ],
+   "category": "chips",
+   "short": "A version such as 12.1 that identifies the features a CUDA GPU supports. Software build targets use names such as sm_121 for the corresponding machine code.",
+   "why": "Engine support depends on which targets were built and whether compatible code can be loaded or compiled for the chip.",
+   "related": [
+    "sm",
+    "cuda",
+    "kernel",
+    "gb10"
+   ]
+  },
+  {
+   "id": "concurrency",
+   "term": "Concurrency",
+   "aka": [
+    "parallel requests"
+   ],
+   "category": "serving",
+   "short": "How many separate requests the server is handling at once. It describes demand, where batch size describes how the engine groups that demand.",
+   "why": "More concurrent work can improve overall throughput. It can also increase queuing or slow individual streams once they compete for limited capacity.",
+   "related": [
+    "batch-size",
+    "single-stream",
+    "max-num-seqs",
+    "continuous-batching"
+   ]
+  },
+  {
+   "id": "context-compaction",
+   "term": "Context compaction",
+   "aka": [
+    "compaction",
+    "summarisation"
+   ],
+   "category": "model-shape",
+   "short": "Reducing the context of an ongoing session, often by replacing older turns with a shorter summary.",
+   "why": "It makes room for more input and output. Details left out of a summary are no longer available from that summary alone.",
+   "related": [
+    "context-window",
+    "prefix-caching",
+    "cache-hit-rate",
+    "context-pressure"
+   ]
+  },
+  {
+   "id": "context-length",
+   "term": "Context length",
+   "aka": [
+    "sequence length"
+   ],
+   "category": "model-shape",
+   "short": "The number of tokens in the context being discussed. It can mean the length of the current request or, in a model specification, the maximum length the model supports.",
+   "why": "For a speed test, report the actual prompt and output lengths so readers know how much work the server had to do.",
+   "related": [
+    "context-window",
+    "prefill",
+    "ttft"
+   ]
+  },
+  {
+   "id": "context-window",
+   "term": "Context window",
+   "aka": [
+    "max context",
+    "max-model-len"
+   ],
+   "category": "model-shape",
+   "short": "The amount of working context a model can use at once, counted in tokens. The budget often covers your input and the reply as it is generated.",
+   "why": "A larger window makes room for more files or conversation history before you have to choose what to include.",
+   "related": [
+    "context-length",
+    "kv-cache",
+    "context-compaction",
+    "rope"
+   ]
+  },
+  {
+   "id": "context-pressure",
+   "term": "Context window pressure",
+   "aka": [
+    "running out of context"
+   ],
+   "category": "model-shape",
+   "short": "A session is close to filling the model's context window, leaving little room for another turn or a long answer.",
+   "why": "The client may need to shorten the history or the next input to keep going. Summarising older turns can lose details you still need.",
+   "related": [
+    "context-window",
+    "context-compaction",
+    "agentic-loop"
+   ]
+  },
+  {
+   "id": "continuous-batching",
+   "term": "Continuous batching",
+   "aka": [
+    "in flight batching"
+   ],
+   "category": "serving",
+   "short": "Updating the batch as generation runs, so the engine can admit new work between steps while other requests continue.",
+   "why": "It lets available batch slots do useful work without waiting for the slowest request to finish.",
+   "related": [
+    "batch-size",
+    "concurrency",
+    "queue-time",
+    "vllm"
+   ]
+  },
+  {
+   "id": "cpu-offload",
+   "term": "CPU offload",
+   "aka": [
+    "n-cpu-moe",
+    "ncmoe"
+   ],
+   "category": "memory",
+   "short": "Keeping part of a model in system memory to use less GPU memory. Depending on the engine, the CPU can do that work or the engine can move data to the GPU when it is needed.",
+   "why": "It can let a bigger model run, at a cost that depends on how much work or data has to cross between the two.",
+   "related": [
+    "gpu-offload",
+    "expert-streaming",
+    "host-ram",
+    "mixture-of-experts"
+   ]
+  },
+  {
+   "id": "cuda",
+   "term": "CUDA",
+   "aka": [
+    "CUDA toolkit"
+   ],
+   "category": "chips",
+   "short": "NVIDIA's platform for running general purpose calculations on its GPUs. It includes a programming model, tools and libraries.",
+   "why": "An AI engine that requires CUDA depends on this software stack and a compatible NVIDIA GPU.",
+   "related": [
+    "kernel",
+    "cuda-cores",
+    "tensor-cores",
+    "compute-capability"
+   ]
+  },
+  {
+   "id": "cuda-cores",
+   "term": "CUDA cores",
+   "aka": [
+    "shader cores"
+   ],
+   "category": "chips",
+   "short": "NVIDIA's name for arithmetic units that handle ordinary GPU instructions. Many work in parallel under the control of larger units called streaming multiprocessors.",
+   "why": "A core count gives some idea of the available hardware. The instruction mix and how well the program keeps the units busy also affect speed.",
+   "related": [
+    "tensor-cores",
+    "sm",
+    "cuda"
+   ]
+  },
+  {
+   "id": "cuda-graphs",
+   "term": "CUDA graphs",
+   "aka": [
+    "graph capture"
+   ],
+   "category": "serving",
+   "short": "Describing a set of GPU operations and their dependencies as a graph that can be launched repeatedly. A program can build the graph or capture operations as it runs.",
+   "why": "Replaying a graph reduces the CPU work of launching many small operations again, which can matter for short generation steps.",
+   "related": [
+    "eager-mode",
+    "kernel",
+    "decode"
+   ]
+  },
+  {
+   "id": "ddr4-ddr5",
+   "term": "DDR4 and DDR5",
+   "aka": [
+    "system RAM generations"
+   ],
+   "category": "memory",
+   "short": "Two generations of system memory. DDR5 supports higher transfer rates than DDR4, along with changes to how a module is organised.",
+   "why": "For CPU inference, compare the memory bandwidth of the complete machine. The memory generation is only one part of it.",
+   "related": [
+    "host-ram",
+    "memory-channels",
+    "memory-bandwidth"
+   ]
+  },
+  {
+   "id": "decode",
+   "term": "Decode",
+   "aka": [
+    "generation"
+   ],
+   "category": "serving",
+   "short": "The phase when the model generates the continuation. Each token depends on the input and the tokens already generated. Ordinary decoding adds one token per step for a request.",
+   "why": "Decode speed determines how fast a reply appears after it starts. Engines can batch requests or use speculation to get more tokens out of a step.",
+   "related": [
+    "prefill",
+    "tokens-per-second",
+    "memory-bandwidth",
+    "speculative-decoding"
+   ]
+  },
+  {
+   "id": "degeneration",
+   "term": "Degeneration",
+   "aka": [
+    "token repetition",
+    "collapse"
+   ],
+   "category": "failures",
+   "short": "Generation that becomes repetitive or loses useful variety. A clear case is a phrase or token repeated until the response ends.",
+   "why": "A reply can have a normal token rate and still be stuck in a loop. Check the output as well as the timing.",
+   "related": [
+    "splicing",
+    "reading-rule",
+    "stress-run",
+    "speculative-decoding"
+   ]
+  },
+  {
+   "id": "dense-layer",
+   "term": "Dense layer",
+   "aka": [
+    "fully connected layer",
+    "linear layer"
+   ],
+   "category": "model-shape",
+   "short": "A fully connected layer combines all the input features to produce each output feature. A Transformer's feed forward block uses layers like this separately at each token position.",
+   "why": "A mixture of experts often replaces the shared feed forward block with a set of alternatives and routes each token to some of them.",
+   "related": [
+    "layer",
+    "expert",
+    "mixture-of-experts",
+    "intermediate-size"
+   ]
+  },
+  {
+   "id": "dense-model",
+   "term": "Dense model",
+   "aka": [
+    "dense"
+   ],
+   "category": "model-shape",
+   "short": "In the comparison with mixture of experts, a dense model uses the same feed forward blocks for each token. There is no router picking a subset of experts.",
+   "why": "A dense model and a mixture of experts with the same number of weights can have different computation and memory needs.",
+   "related": [
+    "mixture-of-experts",
+    "active-parameters",
+    "parameters"
+   ]
+  },
+  {
+   "id": "deterministic-output",
+   "term": "Deterministic output",
+   "aka": [
+    "reproducible output"
+   ],
+   "category": "dials",
+   "short": "Producing exactly the same output for the same input under specified conditions. Greedy selection or a fixed seed can help, but the engine also needs to run reproducibly.",
+   "why": "It makes output differences easier to trace. Keep track of the engine version, hardware and sampling settings when checking if a result repeats.",
+   "related": [
+    "temperature",
+    "reproducer",
+    "sampling"
+   ]
+  },
+  {
+   "id": "dflash",
+   "term": "DFlash and DFlash2",
+   "aka": [
+    "DFlash2"
+   ],
+   "category": "speculation",
+   "short": "DFlash uses a small diffusion model to draft a block of tokens in parallel, using features from the target model. DFlash2 adds short range links between draft positions and can offer multiple candidate tokens at each position.",
+   "why": "The target model checks the guesses before they are used. Drafting a block in one pass can reduce the overhead of guessing one token at a time.",
+   "related": [
+    "mtp",
+    "eagle",
+    "dspark",
+    "acceptance-rate",
+    "draft-model"
+   ]
+  },
+  {
+   "id": "distillation",
+   "term": "Distillation",
+   "aka": [
+    "distilled model"
+   ],
+   "category": "behaviour",
+   "short": "Training a student model to reproduce behaviour from a teacher model or a group of models. The student often has fewer parameters and learns from the teacher's predictions.",
+   "why": "It can produce a smaller model through training. Quantisation saves space by changing how numerical values are represented.",
+   "related": [
+    "fine-tuning",
+    "quantisation",
+    "next-token-agreement"
+   ]
+  },
+  {
+   "id": "docker",
+   "term": "Docker",
+   "aka": [
+    "container"
+   ],
+   "category": "engines",
+   "short": "A tool for packaging applications and their dependencies into images and running them as containers.",
+   "why": "A container makes it easier to use the same application stack on compatible machines. Host architecture, drivers and devices can still affect what works.",
+   "related": [
+    "image-digest",
+    "bind-mount",
+    "zombie-peer",
+    "recipe"
+   ]
+  },
+  {
+   "id": "draft-model",
+   "term": "Draft model",
+   "aka": [
+    "drafter"
+   ],
+   "category": "speculation",
+   "short": "A model that proposes future tokens for a target model to check. Some methods use part of the target model as the drafter instead of loading a separate model.",
+   "why": "The guesses need to be cheap and correct often enough to make up for drafting and verification overhead.",
+   "related": [
+    "speculative-decoding",
+    "target-model",
+    "mtp",
+    "eagle",
+    "acceptance-rate"
+   ]
+  },
+  {
+   "id": "dspark",
+   "term": "DSpark",
+   "aka": [],
+   "category": "speculation",
+   "short": "A drafting method that proposes tokens in parallel and adjusts guesses using information about the preceding token. It also estimates confidence to choose how much of the draft to send for verification.",
+   "why": "The aim is to keep much of the speed of parallel drafting while wasting less work on guesses likely to fail.",
+   "related": [
+    "sglang",
+    "speculative-decoding",
+    "dflash",
+    "mtp"
+   ]
+  },
+  {
+   "id": "eager-mode",
+   "term": "Eager mode",
+   "aka": [
+    "--enforce-eager"
+   ],
+   "category": "serving",
+   "short": "Running operations as they are issued. In vLLM, enforcing eager mode turns off CUDA graph replay for model execution.",
+   "why": "It can help when graph capture is unsupported or takes too much memory for a setup, though issuing operations individually can cost time.",
+   "related": [
+    "cuda-graphs",
+    "kernel",
+    "gpu-memory-utilisation"
+   ]
+  },
+  {
+   "id": "eagle",
+   "term": "EAGLE",
+   "aka": [
+    "EAGLE-3"
+   ],
+   "category": "speculation",
+   "short": "A family of drafting methods that reuse features from the target model. Early EAGLE predicts features for the next step. EAGLE 3 combines features from several layers and predicts tokens directly.",
+   "why": "Reusing those features gives the drafter information it would otherwise have to compute. Speed still depends on the target and the workload.",
+   "related": [
+    "mtp",
+    "draft-model",
+    "dflash",
+    "speculative-decoding"
+   ]
+  },
+  {
+   "id": "ecc",
+   "term": "ECC memory",
+   "aka": [
+    "error correcting code memory"
+   ],
+   "category": "memory",
+   "short": "Memory with extra information used to detect errors and correct some of them, such as a single flipped bit.",
+   "why": "It helps protect long runs from silent errors. Check what a product protects, because correction inside a memory chip is different from system level ECC.",
+   "related": [
+    "vram",
+    "gddr-lpddr-hbm"
+   ]
+  },
+  {
+   "id": "embedding",
+   "term": "Embedding",
+   "aka": [
+    "embedding layer",
+    "token embedding"
+   ],
+   "category": "foundations",
+   "short": "For a text model, the token embedding is a lookup table that turns each token number into a list of numbers the model can work with.",
+   "why": "These learned numbers are the starting point. Later layers adjust the representation using information from the surrounding text.",
+   "related": [
+    "token",
+    "vocabulary",
+    "hidden-size"
+   ]
+  },
+  {
+   "id": "engine-decode-rate",
+   "term": "Engine decode rate",
+   "aka": [
+    "step rate"
+   ],
+   "category": "serving",
+   "short": "A generation speed measured inside the serving engine. The timing can use engine steps or tokens emitted over an internal time window, depending on the metric.",
+   "why": "It answers a different question from timing a request from a client. Check the time window, what the rate counts and whether it includes several requests.",
+   "related": [
+    "tokens-per-second",
+    "single-stream",
+    "workload",
+    "measurement-method"
+   ]
+  },
+  {
+   "id": "inference-engine",
+   "term": "Engine, harness and model",
+   "aka": [
+    "inference engine",
+    "the three layers"
+   ],
+   "category": "engines",
+   "short": "The model defines the learned computation. The engine runs it. An agent harness coordinates the conversation and any tools around it, whether it calls the engine locally or over an API.",
+   "why": "These parts can change independently. Knowing which one handled a step helps you locate the cause when the result is wrong.",
+   "related": [
+    "vllm",
+    "agent-harness",
+    "weights",
+    "openai-compatible"
+   ]
+  },
+  {
+   "id": "environment-variable",
+   "term": "Environment variable",
+   "aka": [
+    "env var"
+   ],
+   "category": "engines",
+   "short": "A named value available to a process, often supplied when it starts and passed to child processes.",
+   "why": "It lets you pass configuration without hard coding it. Keep secrets private because other processes with sufficient access can still read a process environment.",
+   "related": [
+    "api-key",
+    "docker"
+   ]
+  },
+  {
+   "id": "eval-suite",
+   "term": "Eval suite",
+   "aka": [
+    "evals"
+   ],
+   "category": "scoring",
+   "short": "A collection of evaluations grouped to cover several cases, tasks or behaviours.",
+   "why": "Looking at the individual results can show where one overall score hides a weakness.",
+   "related": [
+    "benchmark",
+    "swe-bench",
+    "gsm8k"
+   ]
+  },
+  {
+   "id": "expert",
+   "term": "Expert",
+   "aka": [
+    "experts"
+   ],
+   "category": "model-shape",
+   "short": "One of the separate parameter blocks inside a mixture of experts model. Its role is learned during training. The name does not tell you what kinds of tokens it will handle.",
+   "why": "To find out whether an expert specialises, you have to measure how the model uses it.",
+   "related": [
+    "mixture-of-experts",
+    "router",
+    "routed-expert",
+    "shared-expert"
+   ]
+  },
+  {
+   "id": "expert-streaming",
+   "term": "Expert streaming",
+   "aka": [
+    "expert offload"
+   ],
+   "category": "memory",
+   "short": "Keeping experts outside GPU memory and transferring selected ones to the GPU as they are needed. An engine can cache or prefetch experts to avoid some transfers.",
+   "why": "It trades GPU memory for transfer work. Speed depends on the link, which experts are reused and how early they can be fetched.",
+   "related": [
+    "cpu-offload",
+    "mixture-of-experts",
+    "unified-memory",
+    "memory-bandwidth"
+   ]
+  },
+  {
+   "id": "falsifier",
+   "term": "Falsifier",
+   "aka": [
+    "what would prove me wrong"
+   ],
+   "category": "method",
+   "short": "An observation that would conflict with a proposed explanation or prediction.",
+   "why": "Write down what would count against the claim before testing. Then consider whether the test was capable of observing it.",
+   "related": [
+    "ab-test",
+    "reproducer",
+    "check-what-it-sees",
+    "absence-of-evidence"
+   ]
+  },
+  {
+   "id": "fine-tuning",
+   "term": "Fine tuning",
+   "aka": [
+    "finetune",
+    "fine-tune"
+   ],
+   "category": "behaviour",
+   "short": "Extra training applied to an already trained model to push its behaviour toward a particular style, task or dataset, without starting again from nothing.",
+   "why": "It builds on existing training. Supervised fine tuning, or SFT, is one kind that trains on examples with desired outputs.",
+   "related": [
+    "instruct-vs-base",
+    "distillation",
+    "abliterated-model",
+    "lora"
+   ]
+  },
+  {
+   "id": "finish-reason",
+   "term": "Finish reason",
+   "aka": [
+    "stop reason"
+   ],
+   "category": "dials",
+   "short": "A response field that says why generation ended. Depending on the API, it may report a natural stop or stop marker, a length limit, a tool call or a content filter.",
+   "why": "It helps tell whether a short response hit a limit or ended for another reason. A natural stop does not establish that the answer is correct.",
+   "related": [
+    "reasoning-tokens",
+    "streaming",
+    "degeneration"
+   ]
+  },
+  {
+   "id": "fp16",
+   "term": "FP16",
+   "aka": [
+    "half precision",
+    "float16"
+   ],
+   "category": "precision",
+   "short": "A 16 bit floating point format, also called half precision. It stores finer steps than BF16 near the same number, but has a narrower range.",
+   "why": "It uses half the space per value of FP32. Whether it fits a calculation depends on both the precision and the range needed.",
+   "related": [
+    "bf16",
+    "fp32",
+    "kv-cache-quantisation"
+   ]
+  },
+  {
+   "id": "fp32",
+   "term": "FP32",
+   "aka": [
+    "full precision",
+    "float32"
+   ],
+   "category": "precision",
+   "short": "A 32 bit floating point format, also called single precision. It uses twice the space per value of FP16 or BF16 and can represent finer differences.",
+   "why": "Even when a model stores numbers in a smaller format, hardware can use FP32 to add up intermediate results.",
+   "related": [
+    "fp16",
+    "bf16",
+    "precision"
+   ]
+  },
+  {
+   "id": "fp4",
+   "term": "FP4",
+   "aka": [
+    "float4",
+    "4 bit float"
+   ],
+   "category": "precision",
+   "short": "A family of floating point formats that use four bits per value. Practical schemes also store scales so each block can represent an appropriate range.",
+   "why": "The raw values take one quarter of the space of 16 bit values. The full model needs extra space for scales and anything left at higher precision.",
+   "related": [
+    "nvfp4",
+    "int4",
+    "quantisation",
+    "tflops"
+   ]
+  },
+  {
+   "id": "fp8",
+   "term": "FP8",
+   "aka": [
+    "float8"
+   ],
+   "category": "precision",
+   "short": "A family of 8 bit floating point formats. Each value takes half the space of a 16 bit one before extra scaling data, and some newer accelerators can do arithmetic on it directly.",
+   "why": "Engines can use FP8 to shrink weights, activations or the conversation cache. The supported formats and quality depend on the model and how it is run.",
+   "related": [
+    "fp8-e4m3",
+    "fp4",
+    "kv-cache-quantisation",
+    "int8"
+   ]
+  },
+  {
+   "id": "fp8-e4m3",
+   "term": "fp8_e4m3",
+   "aka": [
+    "e4m3",
+    "fp8 e4m3"
+   ],
+   "category": "precision",
+   "short": "A version of 8 bit floating point with one sign bit, four exponent bits and three fraction bits.",
+   "why": "It keeps finer steps over a smaller range than E5M2. Some serving engines offer it as a format for the key and value cache.",
+   "related": [
+    "fp8",
+    "kv-cache-quantisation",
+    "kv-cache"
+   ]
+  },
+  {
+   "id": "full-vs-linear-attention",
+   "term": "Full attention and linear attention",
+   "aka": [
+    "linear attention"
+   ],
+   "category": "model-shape",
+   "short": "Full causal attention considers all positions up to and including the current token. In recurrent forms of linear attention, each new token updates a fixed size summary used in place of those individual positions.",
+   "why": "Linear attention can make long sequences cheaper to process. How much recall a model retains depends on its design and the task.",
+   "related": [
+    "attention",
+    "hybrid-model",
+    "sparse-attention",
+    "context-window"
+   ]
+  },
+  {
+   "id": "gb10",
+   "term": "GB10",
+   "aka": [
+    "Grace Blackwell Superchip",
+    "DGX Spark"
+   ],
+   "category": "chips",
+   "short": "NVIDIA's Grace Blackwell chip used in DGX Spark. It combines an Arm CPU and a Blackwell GPU that can use shared system memory.",
+   "why": "The shared memory can fit large models. Capacity and memory bandwidth are separate specifications, so a model that fits can still run slowly.",
+   "related": [
+    "soc",
+    "unified-memory",
+    "nvfp4",
+    "compute-capability",
+    "memory-bandwidth"
+   ]
+  },
+  {
+   "id": "gddr-lpddr-hbm",
+   "term": "GDDR, LPDDR and HBM",
+   "aka": [
+    "memory types",
+    "LPDDR5X",
+    "GDDR7"
+   ],
+   "category": "memory",
+   "short": "GDDR is designed for graphics bandwidth, LPDDR for low power, and HBM stacks memory chips with a very wide connection.",
+   "why": "The type influences bandwidth, but the actual rate also depends on the memory generation, number of channels and the processor's connection to them.",
+   "related": [
+    "memory-bandwidth",
+    "unified-memory",
+    "vram"
+   ]
+  },
+  {
+   "id": "gdn",
+   "term": "GDN",
+   "aka": [
+    "gated delta network"
+   ],
+   "category": "model-shape",
+   "short": "Gated DeltaNet, a recurrent layer that uses a gate and a delta rule to update its running state as each token comes in.",
+   "why": "It can be combined with full attention in a hybrid model, giving some layers a state that stays the same size as the conversation grows.",
+   "related": [
+    "mamba",
+    "hybrid-model",
+    "speculative-decoding",
+    "degeneration"
+   ]
+  },
+  {
+   "id": "gguf",
+   "term": "GGUF",
+   "aka": [
+    ".gguf"
+   ],
+   "category": "precision",
+   "short": "A file format for model tensors and metadata such as the architecture and tokenizer. It supports different precisions, and a large model can be split across several GGUF files.",
+   "why": "Tools such as llama.cpp use it for loading models. Check the encoding in the file name or metadata to see how the weights were stored.",
+   "related": [
+    "llama-cpp",
+    "q4-k-m",
+    "iq4-xs",
+    "safetensors"
+   ]
+  },
+  {
+   "id": "gid-index",
+   "term": "GID index",
+   "aka": [
+    "NCCL_IB_GID_INDEX"
+   ],
+   "category": "wiring",
+   "short": "An index selecting an entry in an RDMA port's table of global identifiers. Entries can correspond to different addresses or RoCE versions.",
+   "why": "Some software can select a suitable entry automatically. If you set an index by hand, it needs to select an entry appropriate for that link.",
+   "related": [
+    "roce",
+    "nccl",
+    "network-interface"
+   ]
+  },
+  {
+   "id": "size-vs-speed",
+   "term": "Gigabytes and gigabytes per second",
+   "aka": [
+    "GB vs GB/s"
+   ],
+   "category": "memory",
+   "short": "GB is a size: how much a thing can hold. GB/s is a speed: how fast you can move data in and out. They look alike and measure completely different things.",
+   "why": "Capacity helps determine what fits. Bandwidth helps determine how quickly the machine can feed that data to the chip.",
+   "related": [
+    "memory-bandwidth",
+    "vram",
+    "tflops"
+   ]
+  },
+  {
+   "id": "gptq",
+   "term": "GPTQ",
+   "aka": [],
+   "category": "precision",
+   "short": "A method for quantising trained weights. It works through layers, adjusting weights that have yet to be rounded to make up for errors already introduced.",
+   "why": "It can produce useful models at 3 or 4 bits per weight. The exact settings and original model affect the result.",
+   "related": [
+    "awq",
+    "int4",
+    "quantisation"
+   ]
+  },
+  {
+   "id": "gpu-clock",
+   "term": "GPU clock",
+   "aka": [
+    "clock speed"
+   ],
+   "category": "chips",
+   "short": "The frequency at which the GPU or one of its parts is running. It can change with load, temperature and power limits.",
+   "why": "Checking clock speed and the reason for a slowdown can help explain why the same model runs at different speeds.",
+   "related": [
+    "tdp",
+    "cooling",
+    "max-q"
+   ]
+  },
+  {
+   "id": "gpu-memory-utilisation",
+   "term": "GPU memory utilisation",
+   "aka": [
+    "--gpu-memory-utilization"
+   ],
+   "category": "memory",
+   "short": "In vLLM, a fraction of GPU memory that can be set as a budget for an engine instance.",
+   "why": "A smaller budget leaves more room for other processes but can leave less space for the engine's cache. Other processes can still allocate their own memory.",
+   "related": [
+    "vram",
+    "kv-cache",
+    "oom",
+    "vllm"
+   ]
+  },
+  {
+   "id": "gpu-offload",
+   "term": "GPU offload",
+   "aka": [
+    "n-gpu-layers",
+    "layer offload"
+   ],
+   "category": "memory",
+   "short": "Moving model work and data to a GPU. In llama.cpp the GPU layers setting controls how many layers the engine puts there.",
+   "why": "It lets you use the GPU for part of a model even when the whole model does not fit. The speed gain depends on the hardware and the split.",
+   "related": [
+    "cpu-offload",
+    "vram",
+    "llama-cpp",
+    "expert-streaming"
+   ]
+  },
+  {
+   "id": "greedy-vs-probabilistic",
+   "term": "Greedy and probabilistic drafting",
+   "aka": [
+    "draft_sample_method"
+   ],
+   "category": "speculation",
+   "short": "A setting for how the drafter picks its guesses: greedy always proposes the single most likely token, probabilistic samples with some randomness.",
+   "why": "Exact verification accounts for how proposals were selected. The setting can change how often guesses pass and how much work it takes to make them.",
+   "related": [
+    "rejection-sampling",
+    "splicing",
+    "draft-model",
+    "one-variable-at-a-time"
+   ]
+  },
+  {
+   "id": "group-size",
+   "term": "Group size",
+   "aka": [
+    "quantisation group",
+    "block size in quantisation"
+   ],
+   "category": "precision",
+   "short": "How many numbers share a scale in grouped quantisation. Different formats can use different group sizes, such as 32 or 128 values.",
+   "why": "Smaller groups can better match the range of their values, at the cost of more scales and sometimes different kernel requirements.",
+   "related": [
+    "scale-factor",
+    "quantisation",
+    "nvfp4",
+    "awq"
+   ]
+  },
+  {
+   "id": "grouped-query-attention",
+   "term": "Grouped query attention",
+   "aka": [
+    "GQA"
+   ],
+   "category": "model-shape",
+   "short": "An attention design that divides query heads into groups. Each group shares one set of keys and values.",
+   "why": "It saves cache memory compared with giving each query head its own keys and values. The original study found quality close to that of regular multihead attention in its tests.",
+   "related": [
+    "key-value-head",
+    "attention-head",
+    "kv-cache",
+    "mla"
+   ]
+  },
+  {
+   "id": "gsm8k",
+   "term": "GSM8K",
+   "aka": [],
+   "category": "scoring",
+   "short": "A dataset of about 8,500 grade school arithmetic word problems. Many require several calculation steps.",
+   "why": "Answers can be graded against known results. A score describes performance on this type of problem.",
+   "related": [
+    "benchmark",
+    "thinking-mode",
+    "eval-suite"
+   ]
+  },
+  {
+   "id": "hallucination",
+   "term": "Hallucination",
+   "aka": [
+    "confabulation"
+   ],
+   "category": "behaviour",
+   "short": "Generated content that makes an unsupported or false claim, such as a citation that does not exist.",
+   "why": "Fluency does not establish accuracy. Check important facts against evidence or test the behaviour the model describes.",
+   "related": [
+    "reading-rule",
+    "benchmark",
+    "chain-of-thought"
+   ]
+  },
+  {
+   "id": "hang",
+   "term": "Hang",
+   "aka": [
+    "stuck launch"
+   ],
+   "category": "failures",
+   "short": "A program or operation stops making observable progress and does not return when expected.",
+   "why": "A timeout or log can help locate where it got stuck. Some hangs are detected automatically, while others are visible only as a missing result.",
+   "related": [
+    "rendezvous",
+    "zombie-peer",
+    "livelock",
+    "worker-first"
+   ]
+  },
+  {
+   "id": "head-dimension",
+   "term": "Head dimension",
+   "aka": [
+    "head_dim"
+   ],
+   "category": "model-shape",
+   "short": "The number of values in a vector used by one attention head.",
+   "why": "The size and number of key and value heads help determine how much room their cached data takes per token.",
+   "related": [
+    "attention-head",
+    "kv-cache",
+    "hidden-size"
+   ]
+  },
+  {
+   "id": "hermes",
+   "term": "Hermes Agent",
+   "aka": [
+    "Hermes"
+   ],
+   "category": "agents",
+   "short": "Hermes Agent, from Nous Research. It connects a chosen model to tools and can be used from a terminal or through supported messaging interfaces.",
+   "why": "The agent provides the tools and conversation handling. The model can come from different supported providers.",
+   "related": [
+    "agent-harness",
+    "openai-compatible",
+    "tool-call-parser"
+   ]
+  },
+  {
+   "id": "hidden-size",
+   "term": "Hidden size",
+   "aka": [
+    "model dimension",
+    "d_model"
+   ],
+   "category": "model-shape",
+   "short": "How many numbers represent a token in the main stream through a model's layers.",
+   "why": "It helps determine model size. The memory cost of caching a token also depends on the attention layout, which has its own head counts and dimensions.",
+   "related": [
+    "embedding",
+    "layer",
+    "intermediate-size"
+   ]
+  },
+  {
+   "id": "host-ram",
+   "term": "Host RAM",
+   "aka": [
+    "system memory",
+    "host memory"
+   ],
+   "category": "memory",
+   "short": "The system memory available to the main processor. A discrete graphics card usually has separate device memory.",
+   "why": "Keeping data in host RAM can increase the amount a model can use, but the path to a discrete GPU is usually slower than its own memory.",
+   "related": [
+    "vram",
+    "unified-memory",
+    "cpu-offload",
+    "ddr4-ddr5"
+   ]
+  },
+  {
+   "id": "hugging-face",
+   "term": "Hugging Face Hub",
+   "aka": [
+    "Hugging Face",
+    "HF",
+    "the hub"
+   ],
+   "category": "foundations",
+   "short": "Hugging Face's site for publishing and downloading machine learning models, datasets and demos.",
+   "why": "A model's Hub repository can hold the weights, settings and documentation needed to run it.",
+   "related": [
+    "checkpoint",
+    "open-weight",
+    "model-card"
+   ]
+  },
+  {
+   "id": "hybrid-model",
+   "term": "Hybrid model",
+   "aka": [
+    "hybrid attention"
+   ],
+   "category": "model-shape",
+   "short": "A model that combines different types of sequence processing. For example, a model might use full attention in some layers and recurrent updates in others.",
+   "why": "The mixture can preserve some direct access to earlier tokens while reducing the amount of attention state the engine has to keep.",
+   "related": [
+    "full-vs-linear-attention",
+    "layer",
+    "mamba",
+    "attention"
+   ]
+  },
+  {
+   "id": "ifbench",
+   "term": "IFBench",
+   "aka": [
+    "instruction following benchmark"
+   ],
+   "category": "scoring",
+   "short": "A benchmark that measures whether models follow precise instructions the evaluator can check, such as constraints on the output.",
+   "why": "It can reveal instruction following failures that a test of factual knowledge would miss.",
+   "related": [
+    "benchmark",
+    "tool-calling",
+    "eval-suite"
+   ]
+  },
+  {
+   "id": "image-digest",
+   "term": "Image digest",
+   "aka": [
+    "pinned by digest",
+    "sha256 digest"
+   ],
+   "category": "engines",
+   "short": "A fingerprint for exact container content. A digest can identify one image manifest or an index that points to images for different platforms.",
+   "why": "Pinning the digest keeps the reference tied to that content even if a tag is later moved.",
+   "related": [
+    "docker",
+    "recipe",
+    "regression"
+   ]
+  },
+  {
+   "id": "instruct-vs-base",
+   "term": "Instruct model and base model",
+   "aka": [
+    "base model",
+    "instruct"
+   ],
+   "category": "behaviour",
+   "short": "A base model is generally released from pretraining before it has been tuned to follow requests. An instruct model has had additional training to respond to instructions, often in a chat format.",
+   "why": "A base model can continue a question as text. An instruct model is usually a better starting point when you want an answer or a tool call.",
+   "related": [
+    "fine-tuning",
+    "chat-template",
+    "system-prompt"
+   ]
+  },
+  {
+   "id": "int4",
+   "term": "INT4",
+   "aka": [
+    "4 bit integer"
+   ],
+   "category": "precision",
+   "short": "An integer format with 16 possible codes. In a quantised model those codes usually stand for weight values through a scale, sometimes with an offset as well.",
+   "why": "INT4 is used in low bit weight formats such as ones produced by AWQ and GPTQ. The engine may convert those weights before doing the arithmetic.",
+   "related": [
+    "awq",
+    "gptq",
+    "fp4",
+    "int8",
+    "marlin"
+   ]
+  },
+  {
+   "id": "int8",
+   "term": "INT8",
+   "aka": [
+    "8 bit integer",
+    "W8"
+   ],
+   "category": "precision",
+   "short": "An eight bit integer format. Each value takes half as much raw storage as a 16 bit one, before the scales or other extra data are counted.",
+   "why": "Eight bits give more levels to represent values than four bits. It is an option when a smaller format loses too much accuracy.",
+   "related": [
+    "int4",
+    "fp8",
+    "quantisation"
+   ]
+  },
+  {
+   "id": "intermediate-size",
+   "term": "Intermediate size",
+   "aka": [
+    "feed forward size",
+    "MLP width"
+   ],
+   "category": "model-shape",
+   "short": "The width inside the feed forward part of a layer. In a typical Transformer block, that part widens the token's representation before projecting it back down.",
+   "why": "With everything else held equal, increasing this width adds parameters and arithmetic to the feed forward part.",
+   "related": [
+    "hidden-size",
+    "layer",
+    "expert"
+   ]
+  },
+  {
+   "id": "absence-of-evidence",
+   "term": "Interpreting a test with no failures",
+   "aka": [
+    "absence of evidence",
+    "nothing contradicted it"
+   ],
+   "category": "method",
+   "short": "Seeing no failures in a test leaves open the possibility that failures occur outside the cases you tried or too rarely for this test to catch.",
+   "why": "The number of trials and how they were chosen determine what you can infer from a run with no failures.",
+   "related": [
+    "check-what-it-sees",
+    "falsifier",
+    "silent-failure"
+   ]
+  },
+  {
+   "id": "iq4-xs",
+   "term": "IQ4_XS",
+   "aka": [
+    "IQ4 XS"
+   ],
+   "category": "precision",
+   "short": "A compact nonlinear quantisation type supported by llama.cpp. Its blocks use a table of possible values and scales, taking about 4.25 bits per weight for tensors that use this type.",
+   "why": "A model can mix this type with others. File size and speed depend on the mix and the engine's kernels.",
+   "related": [
+    "q4-k-m",
+    "gguf",
+    "quantisation"
+   ]
+  },
+  {
+   "id": "jit-compile",
+   "term": "JIT compile",
+   "aka": [
+    "just in time compilation"
+   ],
+   "category": "chips",
+   "short": "Just in time compilation builds machine code while a program runs. For example, the CUDA driver can compile virtual PTX instructions for the GPU it finds.",
+   "why": "The first use can pay a compilation cost. Report cold startup or first request separately from steady performance when that delay matters.",
+   "related": [
+    "kernel",
+    "cold-and-warm",
+    "autotune"
+   ]
+  },
+  {
+   "id": "kernel",
+   "term": "Kernel",
+   "aka": [
+    "GPU kernel",
+    "compute kernel"
+   ],
+   "category": "chips",
+   "short": "A function launched on the GPU, where many threads can run it in parallel. A kernel might multiply weights or compute attention.",
+   "why": "Choosing a kernel matters for performance and hardware support. Two kernels can do the same job with different data formats or memory costs.",
+   "related": [
+    "cuda",
+    "marlin",
+    "compute-capability",
+    "autotune",
+    "jit-compile"
+   ]
+  },
+  {
+   "id": "key-value-head",
+   "term": "Key value head",
+   "aka": [
+    "KV head",
+    "num_key_value_heads"
+   ],
+   "category": "model-shape",
+   "short": "A set of keys and values used by one or more query heads. Keys help determine which positions to pay attention to, and values carry the information to combine.",
+   "why": "Sharing these heads lets the model store less data per token in the attention cache.",
+   "related": [
+    "attention-head",
+    "grouped-query-attention",
+    "kv-cache"
+   ]
+  },
+  {
+   "id": "kv-cache",
+   "term": "KV cache",
+   "aka": [
+    "key value cache"
+   ],
+   "category": "memory",
+   "short": "A store of attention keys and values computed for tokens the model has already processed. The model can reuse them to generate the next token.",
+   "why": "In full attention layers the cache grows with the sequence. Layers that look back only a fixed distance can cap their cache size.",
+   "related": [
+    "attention",
+    "prefix-caching",
+    "kv-cache-quantisation",
+    "oom",
+    "block-size"
+   ]
+  },
+  {
+   "id": "kv-cache-quantisation",
+   "term": "KV cache quantisation",
+   "aka": [
+    "q8_0 KV",
+    "q4_0 KV",
+    "kv-cache-dtype"
+   ],
+   "category": "memory",
+   "short": "Storing the attention cache in a smaller numeric format, such as FP8 instead of BF16, to save space per cached token.",
+   "why": "It can leave room for longer contexts or more requests. The savings for the whole process and the effect on output depend on the format, model and workload.",
+   "related": [
+    "kv-cache",
+    "fp8-e4m3",
+    "context-window",
+    "quantisation"
+   ]
+  },
+  {
+   "id": "layer",
+   "term": "Layer",
+   "aka": [
+    "block",
+    "transformer layer"
+   ],
+   "category": "model-shape",
+   "short": "One stage of processing in a model. A Transformer stacks blocks so that each block works on the representation produced by the previous one.",
+   "why": "Adding blocks adds stages of computation. How much slower the model runs depends on what those blocks do and how the engine runs them.",
+   "related": [
+    "hidden-size",
+    "attention",
+    "dense-layer"
+   ]
+  },
+  {
+   "id": "length-threshold",
+   "term": "Length threshold",
+   "aka": [
+    "it only breaks when long"
+   ],
+   "category": "failures",
+   "short": "An input or output length at which a particular behaviour starts to show up in testing. The apparent boundary can vary with the prompts and server settings.",
+   "why": "Record the lengths and settings you tested. A successful short request gives limited evidence about much longer ones.",
+   "related": [
+    "splicing",
+    "degeneration",
+    "reading-rule",
+    "stress-run"
+   ]
+  },
+  {
+   "id": "licence",
+   "term": "Licence",
+   "aka": [
+    "license",
+    "MIT",
+    "Apache 2.0"
+   ],
+   "category": "licensing",
+   "short": "The terms under which you are allowed to use, change or share a model or its code.",
+   "why": "MIT and Apache 2.0 are permissive licences with notice requirements. Apache 2.0 also includes an explicit patent grant. Check which terms cover the specific code and weights.",
+   "related": [
+    "open-weight",
+    "model-card"
+   ]
+  },
+  {
+   "id": "livelock",
+   "term": "Livelock",
+   "aka": [
+    "no forward progress"
+   ],
+   "category": "failures",
+   "short": "A situation where operations keep running or retrying without making useful progress.",
+   "why": "Work can look active while it is stuck. A measure of completed work can expose the problem even when a process is still using resources.",
+   "related": [
+    "uvm",
+    "swappiness",
+    "swap",
+    "silent-failure"
+   ]
+  },
+  {
+   "id": "llama-cpp",
+   "term": "llama.cpp",
+   "aka": [
+    "llama-server"
+   ],
+   "category": "engines",
+   "short": "An open source C and C++ inference project that can run language models on CPUs and GPUs. It loads GGUF models and includes command line tools and an HTTP server.",
+   "why": "It can run on many kinds of hardware, including systems that do not have a supported discrete GPU.",
+   "related": [
+    "gguf",
+    "ollama",
+    "vllm",
+    "inference-engine",
+    "mmap"
+   ]
+  },
+  {
+   "id": "lm-studio",
+   "term": "LM Studio",
+   "aka": [],
+   "category": "engines",
+   "short": "A desktop app for finding, loading and chatting with local models. It supports runtimes including llama.cpp and MLX on supported hardware.",
+   "why": "Besides the chat interface, it can expose a local API that other apps and scripts can call.",
+   "related": [
+    "ollama",
+    "llama-cpp",
+    "gguf"
+   ]
+  },
+  {
+   "id": "lookup-drafting",
+   "term": "Lookup drafting",
+   "aka": [
+    "prompt lookup decoding"
+   ],
+   "category": "speculation",
+   "short": "Proposing guesses by searching text already seen for a matching sequence, rather than running any extra model to predict them.",
+   "why": "It avoids running a separate draft model. Searching for matches still takes time.",
+   "related": [
+    "ngram-drafting",
+    "draft-model",
+    "speculative-decoding"
+   ]
+  },
+  {
+   "id": "lora",
+   "term": "LoRA",
+   "aka": [
+    "low rank adaptation",
+    "adapter"
+   ],
+   "category": "behaviour",
+   "short": "Low rank adaptation. It keeps the original weights fixed and trains small matrices that change how selected layers behave.",
+   "why": "The resulting adapter can be much smaller than a full model. An engine can apply it separately or merge it into the weights.",
+   "related": [
+    "fine-tuning",
+    "weights",
+    "checkpoint"
+   ]
+  },
+  {
+   "id": "mamba",
+   "term": "Mamba",
+   "aka": [
+    "state space model",
+    "SSM"
+   ],
+   "category": "model-shape",
+   "short": "A family of models based on selective state space layers. Each new token updates a running state that carries information forward.",
+   "why": "During generation the state stays the same size as the sequence grows, so Mamba layers do not need a key and value cache that grows with every token.",
+   "related": [
+    "hybrid-model",
+    "full-vs-linear-attention",
+    "gdn",
+    "prefix-caching"
+   ]
+  },
+  {
+   "id": "marlin",
+   "term": "Marlin",
+   "aka": [
+    "marlin kernel",
+    "moe-backend marlin"
+   ],
+   "category": "precision",
+   "short": "A tuned NVIDIA GPU kernel that combines unpacking 4 bit integer weights and multiplying them by 16 bit floating point activations.",
+   "why": "The kernel reduces the overhead of using compressed weights. The speed advantage depends on the hardware and how much work is batched together.",
+   "related": [
+    "kernel",
+    "int4",
+    "awq",
+    "symmetric-quantisation"
+   ]
+  },
+  {
+   "id": "max-num-seqs",
+   "term": "Max sequences",
+   "aka": [
+    "--max-num-seqs",
+    "--parallel",
+    "max_running_requests"
+   ],
+   "category": "serving",
+   "short": "In vLLM, the largest number of sequences the scheduler can process in one iteration. Other engines have similar controls with different names and details.",
+   "why": "It limits how much work runs together. Lowering it can reduce pressure on memory, but it does not automatically raise the model's context limit.",
+   "related": [
+    "concurrency",
+    "kv-cache",
+    "queue-time",
+    "batch-size"
+   ]
+  },
+  {
+   "id": "max-q",
+   "term": "Max-Q",
+   "aka": [],
+   "category": "chips",
+   "short": "NVIDIA's name for a set of laptop technologies that manage performance, power, heat and battery life.",
+   "why": "It can include shifting power between the CPU and GPU. The laptop's design and settings affect what it delivers.",
+   "related": [
+    "tdp",
+    "gpu-clock",
+    "cooling"
+   ]
+  },
+  {
+   "id": "measurement-method",
+   "term": "Measurement method",
+   "aka": [
+    "how the number was taken"
+   ],
+   "category": "method",
+   "short": "Exactly how a figure was produced: what the server reported, what was counted, over what window, on how many requests.",
+   "why": "Two reports using the same metric name can count different things. State where the timing began, where it ended and how results were combined.",
+   "related": [
+    "baseline",
+    "engine-decode-rate",
+    "streaming",
+    "prompt-reuse-trap"
+   ]
+  },
+  {
+   "id": "memory-bandwidth",
+   "term": "Memory bandwidth",
+   "aka": [
+    "GB/s",
+    "bandwidth"
+   ],
+   "category": "memory",
+   "short": "The rate at which data can move between a processor and memory, often measured in gigabytes per second.",
+   "why": "With a small batch, generating one token can spend much of its time reading weights or cached attention data. That makes memory bandwidth an important speed limit.",
+   "related": [
+    "tflops",
+    "size-vs-speed",
+    "decode",
+    "gddr-lpddr-hbm"
+   ]
+  },
+  {
+   "id": "memory-channels",
+   "term": "Memory channels",
+   "aka": [
+    "dual channel",
+    "channel count"
+   ],
+   "category": "memory",
+   "short": "Independent pathways between a processor and its memory. More of them running at once means more total bandwidth, like opening more checkout lanes in a shop.",
+   "why": "One of the underlying reasons a server or a purpose built chip reaches bandwidth figures a normal desktop cannot.",
+   "related": [
+    "memory-bandwidth",
+    "ddr4-ddr5",
+    "gddr-lpddr-hbm"
+   ]
+  },
+  {
+   "id": "merge",
+   "term": "Merge",
+   "aka": [
+    "model merge",
+    "merged model"
+   ],
+   "category": "behaviour",
+   "short": "Combining parameters from two or more trained models or adaptations to create new weights.",
+   "why": "It can combine useful behaviours without serving each input model separately. The resulting checkpoint needs its own evaluation.",
+   "related": [
+    "abliterated-model",
+    "checkpoint",
+    "self-description"
+   ]
+  },
+  {
+   "id": "min-p",
+   "term": "min-p",
+   "aka": [],
+   "category": "dials",
+   "short": "A filter that keeps tokens whose probability is at least a chosen fraction of the most probable token's probability.",
+   "why": "The cutoff is higher when the best token is strongly favoured. How it compares with other filters depends on the distribution and the settings.",
+   "related": [
+    "top-p",
+    "top-k",
+    "sampling"
+   ]
+  },
+  {
+   "id": "mixture-of-experts",
+   "term": "Mixture of experts",
+   "aka": [
+    "MoE",
+    "sparse model"
+   ],
+   "category": "model-shape",
+   "short": "A model that routes each token through a selection of parameter blocks called experts. Other parts of the model can still run for every token.",
+   "why": "The model can have many more parameters than it uses for a single token. The weights still need to be available somewhere when the router calls for them.",
+   "related": [
+    "expert",
+    "router",
+    "active-parameters",
+    "routed-expert",
+    "shared-expert"
+   ]
+  },
+  {
+   "id": "mla",
+   "term": "MLA",
+   "aka": [
+    "multi head latent attention"
+   ],
+   "category": "model-shape",
+   "short": "Multihead latent attention stores a compact representation of the keys and values. The attention calculation uses it in place of caching a full set for each head.",
+   "why": "It can shrink the cache substantially, leaving more memory for long conversations or multiple requests.",
+   "related": [
+    "kv-cache",
+    "grouped-query-attention",
+    "attention",
+    "context-window"
+   ]
+  },
+  {
+   "id": "mlx",
+   "term": "MLX",
+   "aka": [],
+   "category": "engines",
+   "short": "Apple's array and machine learning framework designed for Apple Silicon. It offers CPU and GPU operations over shared memory.",
+   "why": "Tools can use it to train or run models while sharing data between the processors without explicit copies.",
+   "related": [
+    "cuda",
+    "inference-engine",
+    "unified-memory"
+   ]
+  },
+  {
+   "id": "mmap",
+   "term": "mmap",
+   "aka": [
+    "memory mapping"
+   ],
+   "category": "memory",
+   "short": "Mapping a file into a process's address space. A model loader can use this to have the operating system fetch weights a page at a time as they are touched.",
+   "why": "It can reduce upfront reading and let processes share file data in memory. Accessing pages that are not cached still takes time.",
+   "related": [
+    "page-cache",
+    "llama-cpp",
+    "weight-loading"
+   ]
+  },
+  {
+   "id": "model-card",
+   "term": "Model card",
+   "aka": [
+    "README on the model page"
+   ],
+   "category": "foundations",
+   "short": "The page that describes a model. It can explain what the model was built for, how it was trained and evaluated, and which licence applies.",
+   "why": "Look there for limitations and usage instructions, including the prompt format or settings the publisher tested.",
+   "related": [
+    "hugging-face",
+    "chat-template",
+    "licence"
+   ]
+  },
+  {
+   "id": "modelopt",
+   "term": "ModelOpt",
+   "aka": [
+    "TensorRT Model Optimizer"
+   ],
+   "category": "precision",
+   "short": "NVIDIA's toolkit for optimising models for deployment. It includes quantisation recipes, calibration and export for formats such as NVFP4.",
+   "why": "It can turn an existing model into a checkpoint compatible with supported inference engines.",
+   "related": [
+    "nvfp4",
+    "calibration",
+    "quantisation",
+    "tensorrt"
+   ]
+  },
+  {
+   "id": "mtp",
+   "term": "MTP",
+   "aka": [
+    "multi token prediction",
+    "NEXTN"
+   ],
+   "category": "speculation",
+   "short": "Multi token prediction. Some models are trained to predict several upcoming tokens, for example with additional prediction modules.",
+   "why": "An engine can sometimes use those modules to draft guesses for the main model to verify, without a separate full draft model.",
+   "related": [
+    "draft-model",
+    "eagle",
+    "dflash",
+    "speculative-decoding"
+   ]
+  },
+  {
+   "id": "mtu",
+   "term": "MTU",
+   "aka": [
+    "maximum transmission unit",
+    "path MTU"
+   ],
+   "category": "wiring",
+   "short": "Maximum transmission unit. For IP, it is the largest packet a link can carry without fragmentation. The smallest such limit along a path sets the path MTU.",
+   "why": "Larger packets can reduce overhead. A packet too big for part of the path may be fragmented or dropped.",
+   "related": [
+    "roce",
+    "ethernet-200gbe",
+    "nccl"
+   ]
+  },
+  {
+   "id": "ngram-drafting",
+   "term": "n-gram drafting",
+   "aka": [
+    "ngram"
+   ],
+   "category": "speculation",
+   "short": "Matching a short sequence in the current context to one that appeared earlier, then proposing the tokens that followed the earlier match.",
+   "why": "It is useful for repeated text and can work without a draft model. If there is no useful match, it has no continuation to copy.",
+   "related": [
+    "lookup-drafting",
+    "draft-model",
+    "speculative-decoding"
+   ]
+  },
+  {
+   "id": "check-what-it-sees",
+   "term": "Name what the check compared",
+   "aka": [
+    "a check that cannot see"
+   ],
+   "category": "method",
+   "short": "State which inputs, outputs and conditions a check actually observed. A comparison needs observations from each side.",
+   "why": "A test result is easier to interpret when you can see what was compared and what was outside its coverage.",
+   "related": [
+    "absence-of-evidence",
+    "silent-failure",
+    "falsifier"
+   ]
+  },
+  {
+   "id": "nccl",
+   "term": "NCCL",
+   "aka": [
+    "NVIDIA Collective Communications Library"
+   ],
+   "category": "wiring",
+   "short": "NVIDIA Collective Communications Library. It provides operations for exchanging and combining data across NVIDIA GPUs in one machine or across a network.",
+   "why": "A split model can use it to combine partial results. Its logs can help diagnose communication failures after you check that the workers started correctly.",
+   "related": [
+    "tensor-parallelism",
+    "all-reduce",
+    "rendezvous",
+    "zombie-peer",
+    "roce"
+   ]
+  },
+  {
+   "id": "network-interface",
+   "term": "Network interface",
+   "aka": [
+    "interface name",
+    "NCCL_SOCKET_IFNAME"
+   ],
+   "category": "wiring",
+   "short": "An operating system's connection point for network traffic. It can represent a physical port or a virtual device, and the operating system gives it a name.",
+   "why": "Some distributed tools ask which named interface to use. The same interface name from a guide may refer to a different device on your machine.",
+   "related": [
+    "roce",
+    "nccl",
+    "gid-index",
+    "recipe"
+   ]
+  },
+  {
+   "id": "next-token-agreement",
+   "term": "Next token agreement",
+   "aka": [],
+   "category": "scoring",
+   "short": "The share of tested token positions where two models rank the same token first, given the same preceding tokens.",
+   "why": "It shows agreement on the tested inputs. The models can still assign different probabilities or perform differently on tasks.",
+   "related": [
+    "quantisation",
+    "distillation",
+    "perplexity"
+   ]
+  },
+  {
+   "id": "num-speculative-tokens",
+   "term": "Number of speculative tokens",
+   "aka": [
+    "num_speculative_tokens",
+    "draft depth"
+   ],
+   "category": "speculation",
+   "short": "How many tokens the engine asks the drafter to propose ahead of the current position. Some engines can adjust the number at runtime.",
+   "why": "More guesses can produce longer accepted runs, but extra guesses also cost work. Measure the tradeoff for the method and prompts in use.",
+   "related": [
+    "accept-length",
+    "draft-model",
+    "acceptance-rate"
+   ]
+  },
+  {
+   "id": "nvfp4",
+   "term": "NVFP4",
+   "aka": [
+    "NVIDIA FP4"
+   ],
+   "category": "precision",
+   "short": "NVIDIA's 4 bit floating point scheme, which uses a scale for each small block and another scale for the whole tensor.",
+   "why": "Supported accelerators can compute with NVFP4 directly. How much speed you gain depends on the hardware, the engine and the workload.",
+   "related": [
+    "fp4",
+    "scale-factor",
+    "group-size",
+    "modelopt",
+    "quantisation"
+   ]
+  },
+  {
+   "id": "nvlink",
+   "term": "NVLink",
+   "aka": [],
+   "category": "wiring",
+   "short": "NVIDIA's high speed interconnect, used to link supported GPUs and, in some systems, CPUs and GPUs.",
+   "why": "Support depends on the exact hardware. It has appeared on data centre products and on some GeForce cards, including the RTX 3090.",
+   "related": [
+    "pcie",
+    "tensor-parallelism",
+    "roce",
+    "all-reduce"
+   ]
+  },
+  {
+   "id": "omp",
+   "term": "Oh My Pi",
+   "aka": [
+    "OMP",
+    "omp"
+   ],
+   "category": "agents",
+   "short": "Oh My Pi, a coding agent for the terminal that uses the command name omp. It supports local engines and hosted providers, including configurable compatible endpoints.",
+   "why": "It provides editing and other coding tools around the chosen model.",
+   "related": [
+    "agent-harness",
+    "agentic-coding",
+    "cache-hit-rate",
+    "openai-compatible"
+   ]
+  },
+  {
+   "id": "ollama",
+   "term": "Ollama",
+   "aka": [],
+   "category": "engines",
+   "short": "A tool for downloading and running models, with a command line, desktop app and API for local use. It also has optional cloud features.",
+   "why": "It gives other apps one interface for sending prompts to models you have installed.",
+   "related": [
+    "llama-cpp",
+    "lm-studio",
+    "gguf"
+   ]
+  },
+  {
+   "id": "one-variable-at-a-time",
+   "term": "One variable at a time",
+   "aka": [],
+   "category": "method",
+   "short": "Changing one factor while holding other conditions fixed to see what that factor does in the current setup.",
+   "why": "It can isolate a simple change. If settings interact, testing combinations can reveal effects that single changes miss.",
+   "related": [
+    "ab-test",
+    "weight-loading",
+    "baseline"
+   ]
+  },
+  {
+   "id": "oom",
+   "term": "OOM",
+   "aka": [
+    "out of memory"
+   ],
+   "category": "memory",
+   "short": "An out of memory error happens when an allocation cannot be satisfied.",
+   "why": "A model can run out of memory while loading weights or later while handling requests. The error can fail a request or stop a process, depending on how it is handled.",
+   "related": [
+    "kv-cache",
+    "gpu-memory-utilisation",
+    "vram",
+    "context-window"
+   ]
+  },
+  {
+   "id": "open-weight",
+   "term": "Open weight and open source",
+   "aka": [
+    "open weights"
+   ],
+   "category": "licensing",
+   "short": "Open weight means model weights are available, subject to the terms attached to them. Under the Open Source Initiative's AI definition, an open source system also needs freedoms to use, study, change and share it and the materials needed to modify it.",
+   "why": "Check the actual licence and what has been released. Access to weights alone does not tell you what you can redistribute or reproduce.",
+   "related": [
+    "licence",
+    "weights",
+    "hugging-face"
+   ]
+  },
+  {
+   "id": "openai-compatible",
+   "term": "OpenAI compatible endpoint",
+   "aka": [
+    "OpenAI compatible API",
+    "/v1/chat/completions"
+   ],
+   "category": "engines",
+   "short": "An endpoint that implements part of the OpenAI API format, such as chat completions. The server can be run by a local engine or another provider.",
+   "why": "A client can reuse the same request format for supported features. Check which routes, fields and behaviours the server implements.",
+   "related": [
+    "inference-engine",
+    "streaming",
+    "tool-calling",
+    "served-model-name"
+   ]
+  },
+  {
+   "id": "orphan-generation",
+   "term": "Orphan generation",
+   "aka": [
+    "abandoned request"
+   ],
+   "category": "failures",
+   "short": "A request that the client has abandoned but the server continues generating for, for example when a disconnect does not reach the cancellation handler.",
+   "why": "The abandoned work can keep using memory and a scheduling slot. Whether it stops depends on the server, client and any proxy between them.",
+   "related": [
+    "max-num-seqs",
+    "queue-time",
+    "concurrency"
+   ]
+  },
+  {
+   "id": "page-cache",
+   "term": "Page cache",
+   "aka": [
+    "file cache"
+   ],
+   "category": "memory",
+   "short": "RAM the operating system uses to keep file data handy after it has been read. The operating system can reclaim it when other work needs memory.",
+   "why": "A second model load can be faster if the weights are still cached. Dropping caches forces later reads to fetch the missing data again.",
+   "related": [
+    "host-ram",
+    "swap",
+    "mmap"
+   ]
+  },
+  {
+   "id": "parameters",
+   "term": "Parameters",
+   "aka": [
+    "params"
+   ],
+   "category": "foundations",
+   "short": "The numbers a model adjusts during training and then uses to make predictions.",
+   "why": "Parameter count gives a rough idea of size. What the model learned also depends on its training, and speed depends on how it uses those parameters and how you run it.",
+   "related": [
+    "weights",
+    "billions-of-parameters",
+    "active-parameters"
+   ]
+  },
+  {
+   "id": "pass-mark",
+   "term": "Pass mark",
+   "aka": [
+    "usability threshold"
+   ],
+   "category": "method",
+   "short": "A value set in advance that a measurement or score has to reach for a test to pass.",
+   "why": "Pick a mark that reflects how the service will be used, such as a maximum wait before the first token or a minimum success rate.",
+   "related": [
+    "tokens-per-second",
+    "baseline",
+    "benchmark"
+   ]
+  },
+  {
+   "id": "patch",
+   "term": "Patch",
+   "aka": [
+    "hand patched image"
+   ],
+   "category": "engines",
+   "short": "A set of changes applied to a version of software. A patch can fix a bug or add support while you are still using that version.",
+   "why": "Record what the patch changes and what release it applies to, so the result can be reproduced or checked against a later release.",
+   "related": [
+    "bind-mount",
+    "docker",
+    "kernel",
+    "recipe"
+   ]
+  },
+  {
+   "id": "pcie",
+   "term": "PCIe",
+   "aka": [
+    "PCIe lanes",
+    "x16"
+   ],
+   "category": "wiring",
+   "short": "PCI Express, a link used to connect devices such as graphics cards and SSDs. A link can join several lanes, as in an x16 connection.",
+   "why": "At the same PCIe generation, more lanes give more bandwidth. The negotiated generation and lane count matter when data crosses the link.",
+   "related": [
+    "nvlink",
+    "host-ram",
+    "cpu-offload"
+   ]
+  },
+  {
+   "id": "perplexity",
+   "term": "Perplexity",
+   "aka": [
+    "PPL"
+   ],
+   "category": "scoring",
+   "short": "A measure of how much probability a language model assigns to the observed tokens in a text. Lower perplexity means it assigned higher probabilities on average.",
+   "why": "It can help compare a model before and after compression on the same text and tokenizer. It does not directly measure task accuracy.",
+   "related": [
+    "quantisation",
+    "benchmark",
+    "next-token-agreement"
+   ]
+  },
+  {
+   "id": "pipeline-parallelism",
+   "term": "Pipeline parallelism",
+   "aka": [
+    "PP"
+   ],
+   "category": "wiring",
+   "short": "A different way to split a model: hand whole groups of layers to different chips in sequence, like an assembly line, and pass the work along.",
+   "why": "It needs far less chatter between the chips than tensor parallelism, but it can leave chips idle waiting for the previous stage unless it is carefully managed.",
+   "related": [
+    "tensor-parallelism",
+    "world-size",
+    "layer"
+   ]
+  },
+  {
+   "id": "precision",
+   "term": "Precision",
+   "aka": [
+    "numeric format",
+    "dtype"
+   ],
+   "category": "precision",
+   "short": "How finely a numeric format can distinguish nearby values. Bit count matters, but two formats with the same number of bits can trade precision for range in different ways.",
+   "why": "When comparing size or speed, check the actual formats used for the weights, the working numbers and the cache.",
+   "related": [
+    "quantisation",
+    "fp32",
+    "fp8",
+    "tflops"
+   ]
+  },
+  {
+   "id": "prefill",
+   "term": "Prefill",
+   "aka": [
+    "prompt processing"
+   ],
+   "category": "serving",
+   "short": "The phase when the model processes the prompt tokens and prepares the state needed to start generating. It can skip work for a prefix already held in cache.",
+   "why": "A long uncached prompt can make the first token take a while to arrive.",
+   "related": [
+    "decode",
+    "ttft",
+    "prefix-caching",
+    "chunked-prefill",
+    "context-length"
+   ]
+  },
+  {
+   "id": "prefix-caching",
+   "term": "Prefix caching",
+   "aka": [
+    "automatic prefix caching",
+    "APC"
+   ],
+   "category": "serving",
+   "short": "Keeping the attention cache for the beginning of an earlier prompt so a request with the same starting tokens can reuse that work.",
+   "why": "It can shorten the wait before a reply begins. It saves prompt processing for the part that matches and is still available in the cache.",
+   "related": [
+    "kv-cache",
+    "cache-hit-rate",
+    "cold-and-warm",
+    "radix-cache",
+    "prefill"
+   ]
+  },
+  {
+   "id": "prompt-reuse-trap",
+   "term": "Prompt reuse trap",
+   "aka": [
+    "measuring warm by accident"
+   ],
+   "category": "method",
+   "short": "Repeating a benchmark prompt and getting faster results because the server reuses its cached prefix.",
+   "why": "When measuring fresh prompt work, disable reuse or check the hit count. When measuring warm performance, state what was reused.",
+   "related": [
+    "cold-and-warm",
+    "prefix-caching",
+    "measurement-method",
+    "baseline"
+   ]
+  },
+  {
+   "id": "q4-k-m",
+   "term": "Q4_K_M",
+   "aka": [
+    "K quants",
+    "Q4 K M"
+   ],
+   "category": "precision",
+   "short": "A llama.cpp quantisation preset for GGUF models. It puts most weights in a roughly 4 bit K quant format and keeps some tensors at higher precision.",
+   "why": "The full file size can differ from a calculation based on exactly 4 bits per weight. Compare the actual files and test output quality.",
+   "related": [
+    "gguf",
+    "iq4-xs",
+    "quantisation"
+   ]
+  },
+  {
+   "id": "quantisation",
+   "term": "Quantisation",
+   "aka": [
+    "quantization",
+    "quant"
+   ],
+   "category": "precision",
+   "short": "Representing a model's numbers with a smaller set of possible values, for example by storing weights with 4 bits instead of 16.",
+   "why": "It can make a model fit in less memory. The goal is to save space while keeping the model's output useful.",
+   "related": [
+    "fp16",
+    "int4",
+    "nvfp4",
+    "awq",
+    "calibration"
+   ]
+  },
+  {
+   "id": "queue-time",
+   "term": "Queue time",
+   "aka": [
+    "waiting time"
+   ],
+   "category": "serving",
+   "short": "How long a request sat waiting before the server started working on it, as distinct from how long the work itself took.",
+   "why": "Long queue time shows that work waited to be scheduled. A short queue still leaves open the possibility that prompt processing or generation itself is slow.",
+   "related": [
+    "max-num-seqs",
+    "concurrency",
+    "ttft",
+    "continuous-batching"
+   ]
+  },
+  {
+   "id": "radix-cache",
+   "term": "Radix cache",
+   "aka": [
+    "radix tree cache"
+   ],
+   "category": "serving",
+   "short": "One way of implementing prefix caching, storing shared beginnings as a tree so many conversations that start alike can share the same digested work.",
+   "why": "It makes reuse work across conversations rather than only within one, which suits an agent that sends the same long instructions on every turn.",
+   "related": [
+    "prefix-caching",
+    "kv-cache",
+    "sglang",
+    "cache-hit-rate"
+   ]
+  },
+  {
+   "id": "rdma",
+   "term": "RDMA",
+   "aka": [
+    "remote direct memory access"
+   ],
+   "category": "wiring",
+   "short": "Remote direct memory access lets network hardware transfer data to or from a registered memory region on another machine without having the remote CPU copy the data.",
+   "why": "It can reduce transfer overhead and latency for networked GPUs or other distributed workloads. Ordinary network transports can also work when their overhead is acceptable.",
+   "related": [
+    "roce",
+    "nccl",
+    "all-reduce",
+    "ethernet-200gbe"
+   ]
+  },
+  {
+   "id": "reading-rule",
+   "term": "Read the output yourself",
+   "aka": [
+    "the reading rule"
+   ],
+   "category": "method",
+   "short": "Having a person check actual responses against the task and its requirements.",
+   "why": "Human review can catch mistakes that speed and format checks miss. When a task has a known answer or a testable result, automated checks can also measure correctness.",
+   "related": [
+    "hallucination",
+    "benchmark",
+    "length-threshold",
+    "splicing"
+   ]
+  },
+  {
+   "id": "reasoning-parser",
+   "term": "Reasoning parser",
+   "aka": [
+    "--reasoning-parser"
+   ],
+   "category": "agents",
+   "short": "A server component that recognises reasoning text in a model's output and separates it from the answer, often returning the two in different fields.",
+   "why": "The parser and client need to agree on the format, or reasoning text can show up in the answer or the client can miss part of the response.",
+   "related": [
+    "thinking-mode",
+    "tool-call-parser",
+    "reasoning-tokens"
+   ]
+  },
+  {
+   "id": "reasoning-tokens",
+   "term": "Reasoning tokens",
+   "aka": [
+    "thinking tokens"
+   ],
+   "category": "dials",
+   "short": "Tokens a model generates while working through a request. What you can see and how those tokens count towards limits depend on the model and API.",
+   "why": "When reasoning and the visible answer share an output limit, reasoning can use up that allowance before the model returns an answer.",
+   "related": [
+    "thinking-mode",
+    "chain-of-thought",
+    "finish-reason"
+   ]
+  },
+  {
+   "id": "recipe",
+   "term": "Recipe",
+   "aka": [
+    "community recipe"
+   ],
+   "category": "method",
+   "short": "A documented setup for running a model or workload. It can include the model revision, software versions, hardware, settings and launch steps.",
+   "why": "Use it as a starting point and adapt the parts that depend on your machine, such as its paths or network interfaces.",
+   "related": [
+    "network-interface",
+    "image-digest",
+    "patch",
+    "docker"
+   ]
+  },
+  {
+   "id": "regression",
+   "term": "Regression",
+   "aka": [
+    "it used to work"
+   ],
+   "category": "method",
+   "short": "A loss of functionality, performance or quality compared with an earlier working version or configuration.",
+   "why": "A known good version and a failing version help narrow down what changed.",
+   "related": [
+    "baseline",
+    "image-digest",
+    "ab-test",
+    "one-variable-at-a-time"
+   ]
+  },
+  {
+   "id": "rejection-sampling",
+   "term": "Rejection sampling",
+   "aka": [],
+   "category": "speculation",
+   "short": "The precise statistical procedure for accepting or rejecting a guessed token so that the final output has exactly the same distribution as if no guessing had happened.",
+   "why": "This is the mathematics behind the guarantee. Implemented wrongly, the output changes subtly rather than failing loudly, which is very hard to notice.",
+   "related": [
+    "verification",
+    "greedy-vs-probabilistic",
+    "speculative-decoding",
+    "splicing"
+   ]
+  },
+  {
+   "id": "rendezvous",
+   "term": "Rendezvous",
+   "aka": [
+    "master address",
+    "master port"
+   ],
+   "category": "wiring",
+   "short": "The startup step where distributed workers find one another and form a group. A launcher can use an agreed address and port, plus a job identifier, to do this.",
+   "why": "If the job settings disagree or a participant is missing, the group can fail to form or time out.",
+   "related": [
+    "zombie-peer",
+    "nccl",
+    "world-size",
+    "worker-first"
+   ]
+  },
+  {
+   "id": "repetition-penalty",
+   "term": "Repetition penalty",
+   "aka": [
+    "repeat penalty"
+   ],
+   "category": "dials",
+   "short": "A setting that makes previously seen tokens less likely. A repetition penalty can use whether a token has appeared, while some other penalties use how often it appeared.",
+   "why": "It can reduce unwanted loops but also discourage valid repetition, for example when the same identifier needs to appear several times in code.",
+   "related": [
+    "sampling",
+    "degeneration",
+    "speculative-decoding"
+   ]
+  },
+  {
+   "id": "reproducer",
+   "term": "Reproducer",
+   "aka": [
+    "minimal reproduction"
+   ],
+   "category": "method",
+   "short": "An example that reliably shows a bug and includes the inputs, settings or steps needed to make it happen. A minimal example removes details that do not affect the result.",
+   "why": "It makes the defect easier to investigate. Run it after a fix and use broader tests to check related cases.",
+   "related": [
+    "stress-run",
+    "deterministic-output",
+    "falsifier",
+    "ab-test"
+   ]
+  },
+  {
+   "id": "roce",
+   "term": "RoCE",
+   "aka": [
+    "RDMA over Converged Ethernet",
+    "RoCEv2"
+   ],
+   "category": "wiring",
+   "short": "RDMA over Converged Ethernet. It carries direct memory transfers over Ethernet using capable adapters. RoCEv2 uses UDP/IP and can be routed.",
+   "why": "It offers RDMA on Ethernet networks. Adapter support and the network configuration determine whether the path works as intended.",
+   "related": [
+    "rdma",
+    "nccl",
+    "ethernet-200gbe",
+    "mtu",
+    "gid-index"
+   ]
+  },
+  {
+   "id": "rope",
+   "term": "RoPE",
+   "aka": [
+    "rotary position embedding"
+   ],
+   "category": "model-shape",
+   "short": "Rotary position embedding. It rotates attention's query and key vectors based on token position, so their comparison contains information about how far apart the tokens are.",
+   "why": "Changing the rotation schedule can help extend a model beyond its training length. How well it uses that extra context needs to be tested.",
+   "related": [
+    "context-window",
+    "embedding",
+    "attention"
+   ]
+  },
+  {
+   "id": "routed-expert",
+   "term": "Routed expert",
+   "aka": [
+    "routed experts"
+   ],
+   "category": "model-shape",
+   "short": "An expert the router chooses conditionally, only for the tokens it thinks that expert suits. Most experts in a sparse model are routed.",
+   "why": "Storing the experts takes memory, but for each token the model skips the work of running the unselected experts.",
+   "related": [
+    "expert",
+    "shared-expert",
+    "router"
+   ]
+  },
+  {
+   "id": "router",
+   "term": "Router",
+   "aka": [
+    "gating network",
+    "gate"
+   ],
+   "category": "model-shape",
+   "short": "The part of a mixture of experts model that scores experts for a token. Those scores help choose which experts run and how much their outputs count.",
+   "why": "Routing choices affect both the result and how work is spread across experts or devices.",
+   "related": [
+    "expert",
+    "mixture-of-experts",
+    "top-k-routing"
+   ]
+  },
+  {
+   "id": "safetensors",
+   "term": "Safetensors",
+   "aka": [
+    ".safetensors"
+   ],
+   "category": "foundations",
+   "short": "A file format for storing model tensors as data. Unlike a pickle checkpoint, the format has no instructions to execute when it is read.",
+   "why": "The extension tells you the container format. It does not tell you the precision of the stored weights.",
+   "related": [
+    "weights",
+    "gguf",
+    "checkpoint"
+   ]
+  },
+  {
+   "id": "sampling",
+   "term": "Sampling",
+   "aka": [
+    "sampling parameters"
+   ],
+   "category": "dials",
+   "short": "Choosing a token by drawing from the model's predicted distribution. Sampling settings can adjust the odds or narrow the set of tokens that can be drawn.",
+   "why": "The same model and prompt can produce different replies when you change these settings.",
+   "related": [
+    "temperature",
+    "top-p",
+    "top-k",
+    "min-p",
+    "repetition-penalty"
+   ]
+  },
+  {
+   "id": "scale-factor",
+   "term": "Scale factor",
+   "aka": [
+    "scale",
+    "quantisation scale"
+   ],
+   "category": "precision",
+   "short": "A multiplier that turns quantised codes into approximate values on the original scale. Some schemes also use a separate zero point to shift the mapping.",
+   "why": "Different groups can use different ranges even when their stored codes are the same size.",
+   "related": [
+    "group-size",
+    "quantisation",
+    "symmetric-quantisation"
+   ]
+  },
+  {
+   "id": "self-description",
+   "term": "Self description",
+   "aka": [
+    "which model are you"
+   ],
+   "category": "behaviour",
+   "short": "What a model says when you ask what it is. This is generated text like any other and it is not evidence about what is loaded.",
+   "why": "To establish what is loaded, check the engine's configuration and checkpoint revision. The name published by an API can be an alias.",
+   "related": [
+    "served-model-name",
+    "abliterated-model",
+    "merge",
+    "hallucination"
+   ]
+  },
+  {
+   "id": "served-model-name",
+   "term": "Served model name",
+   "aka": [
+    "--served-model-name",
+    "/v1/models"
+   ],
+   "category": "engines",
+   "short": "The name a server advertises for a model and accepts in requests. In vLLM it can be configured separately from the checkpoint path.",
+   "why": "Use the advertised label to address the model. Check the server configuration and checkpoint revision to identify the weights behind that label.",
+   "related": [
+    "openai-compatible",
+    "self-description",
+    "inference-engine"
+   ]
+  },
+  {
+   "id": "sglang",
+   "term": "SGLang",
+   "aka": [],
+   "category": "engines",
+   "short": "A serving framework for language and multimodal models. It includes a scheduler, prefix caching and support for several speculative decoding methods.",
+   "why": "Its cache and scheduling choices affect how it handles different mixes of prompts and concurrent requests.",
+   "related": [
+    "vllm",
+    "llama-cpp",
+    "radix-cache",
+    "dspark",
+    "inference-engine"
+   ]
+  },
+  {
+   "id": "shard",
+   "term": "Shard",
+   "aka": [
+    "shard index",
+    "safetensors index"
+   ],
+   "category": "foundations",
+   "short": "One of the files that holds part of a large checkpoint. In a sharded Transformers checkpoint, an index maps each model parameter to the file that holds it.",
+   "why": "The index lets you check that every expected file is present. It does not tell you whether the contents arrived intact.",
+   "related": [
+    "checkpoint",
+    "safetensors",
+    "verify-download"
+   ]
+  },
+  {
+   "id": "shared-expert",
+   "term": "Shared expert",
+   "aka": [
+    "always on expert"
+   ],
+   "category": "model-shape",
+   "short": "An expert that runs for every token regardless of what the router decides, sitting alongside the routed ones.",
+   "why": "Some designs use shared experts to learn patterns common across tokens, leaving the routed experts more room to learn different work.",
+   "related": [
+    "routed-expert",
+    "expert",
+    "mixture-of-experts"
+   ]
+  },
+  {
+   "id": "silent-failure",
+   "term": "Silent failure",
+   "aka": [
+    "fails quietly"
+   ],
+   "category": "failures",
+   "short": "A feature fails without the error or warning you expected. For example, a request can return successfully but leave out a tool call that the client expected.",
+   "why": "A test that checks only the status code can miss it. Check the specific action or output the feature is meant to produce.",
+   "related": [
+    "tool-call-parser",
+    "network-interface",
+    "client-drift",
+    "check-what-it-sees"
+   ]
+  },
+  {
+   "id": "single-stream",
+   "term": "Single stream and aggregate throughput",
+   "aka": [
+    "aggregate throughput"
+   ],
+   "category": "serving",
+   "short": "Single stream speed is the rate one request receives tokens. Aggregate throughput is the combined token rate across requests over a measurement period.",
+   "why": "Batching can raise the combined rate even while a particular request takes longer. Which number matters depends on whether you are measuring a conversation or a service.",
+   "related": [
+    "tokens-per-second",
+    "concurrency",
+    "batch-size"
+   ]
+  },
+  {
+   "id": "disk-vs-memory-size",
+   "term": "Size on disk and size in memory",
+   "aka": [
+    "footprint"
+   ],
+   "category": "memory",
+   "short": "The model file size and the amount of memory needed to run it are different figures. An engine might map or unpack weights, and also needs buffers and room for the conversation cache.",
+   "why": "A file that fits within the advertised memory capacity of a machine can still require more room at runtime.",
+   "related": [
+    "kv-cache",
+    "oom",
+    "weights",
+    "gpu-memory-utilisation"
+   ]
+  },
+  {
+   "id": "sm",
+   "term": "SM",
+   "aka": [
+    "streaming multiprocessor"
+   ],
+   "category": "chips",
+   "short": "A streaming multiprocessor, one of the GPU's groups of execution units, registers and shared memory. It schedules and runs groups of threads.",
+   "why": "The SM count helps determine how much work the GPU can run in parallel. Compute capability describes features rather than how many SMs the chip has.",
+   "related": [
+    "cuda-cores",
+    "tensor-cores",
+    "compute-capability"
+   ]
+  },
+  {
+   "id": "soc",
+   "term": "SoC",
+   "aka": [
+    "system on chip"
+   ],
+   "category": "chips",
+   "short": "System on chip. A design that integrates several parts of a computer, such as CPU cores, graphics or memory controllers, on one chip.",
+   "why": "Some designs give the CPU and GPU direct access to shared memory. That depends on the memory design as well as which components are integrated.",
+   "related": [
+    "unified-memory",
+    "gb10",
+    "host-ram"
+   ]
+  },
+  {
+   "id": "sparse-attention",
+   "term": "Sparse attention",
+   "aka": [
+    "sparse attention indexer"
+   ],
+   "category": "model-shape",
+   "short": "Attention that uses only part of the possible pairs of token positions. It might look at a window of nearby tokens or choose positions using scores.",
+   "why": "Reading fewer positions can cut the work on long inputs. The selection rule determines what information any one layer can reach.",
+   "related": [
+    "attention",
+    "full-vs-linear-attention",
+    "kernel"
+   ]
+  },
+  {
+   "id": "special-tokens",
+   "term": "Special tokens",
+   "aka": [
+    "control tokens",
+    "im_start"
+   ],
+   "category": "agents",
+   "short": "Tokens reserved for structure or control, such as a message boundary, padding or an end marker.",
+   "why": "The tokenizer and chat template use them to mark structure. A client can skip them when turning generated tokens into visible text.",
+   "related": [
+    "chat-template",
+    "tokenisation",
+    "degeneration"
+   ]
+  },
+  {
+   "id": "speculative-decoding",
+   "term": "Speculative decoding",
+   "aka": [
+    "speculation",
+    "spec decode"
+   ],
+   "category": "speculation",
+   "short": "A way to generate faster by proposing several tokens and checking them together with the target model. The proposals can come from a smaller model, an extra prediction head or a lookup.",
+   "why": "Accepted guesses can cut the number of target model passes. Exact speculative sampling preserves output probabilities, while individual sampled replies can differ.",
+   "related": [
+    "draft-model",
+    "acceptance-rate",
+    "verification",
+    "accept-length",
+    "target-model"
+   ]
+  },
+  {
+   "id": "splicing",
+   "term": "Splicing",
+   "aka": [
+    "stray output fragments"
+   ],
+   "category": "failures",
+   "short": "An informal label for stray fragments in otherwise readable output, such as an unexpected marker or a string of unrelated characters.",
+   "why": "The symptom can come from generation or from how the server and client handle the result. Compare the raw response and what the client displays before assigning a cause.",
+   "related": [
+    "degeneration",
+    "greedy-vs-probabilistic",
+    "reading-rule",
+    "length-threshold"
+   ]
+  },
+  {
+   "id": "ssh",
+   "term": "SSH",
+   "aka": [
+    "secure shell"
+   ],
+   "category": "engines",
+   "short": "Secure Shell, a protocol and command for connecting to another machine over an encrypted channel. It can authenticate users with keys or other supported methods.",
+   "why": "You can use it to start a remote shell, run a command or forward traffic to a service.",
+   "related": [
+    "tmux",
+    "api-key",
+    "tunnel"
+   ]
+  },
+  {
+   "id": "streaming",
+   "term": "Streaming",
+   "aka": [
+    "SSE",
+    "stream=true"
+   ],
+   "category": "serving",
+   "short": "Sending the reply back piece by piece as it is generated, rather than waiting for the whole answer to finish.",
+   "why": "This is what makes a reply feel responsive. Counting the pieces is not the same as counting tokens, since one piece can carry several, which has produced badly wrong speed figures.",
+   "related": [
+    "ttft",
+    "tokens-per-second",
+    "measurement-method",
+    "openai-compatible"
+   ]
+  },
+  {
+   "id": "stress-run",
+   "term": "Stress run",
+   "aka": [
+    "stress test"
+   ],
+   "category": "method",
+   "short": "A test that applies heavy demand to see how a service behaves under pressure. A soak test instead keeps a workload running for an extended period.",
+   "why": "These tests can reveal resource leaks or failures that short runs miss. Report the load, duration and failures observed.",
+   "related": [
+    "reproducer",
+    "cold-and-warm",
+    "length-threshold",
+    "degeneration"
+   ]
+  },
+  {
+   "id": "swap",
+   "term": "Swap",
+   "aka": [
+    "swap file",
+    "paging"
+   ],
+   "category": "memory",
+   "short": "Storage set aside for memory pages the operating system can move out of RAM. It can be a file, a partition or a memory backed device.",
+   "why": "Swap gives the system more room to handle pressure, but having to fetch many swapped pages from a slow device can make a model run much more slowly.",
+   "related": [
+    "swappiness",
+    "oom",
+    "host-ram",
+    "livelock"
+   ]
+  },
+  {
+   "id": "swappiness",
+   "term": "Swappiness",
+   "aka": [
+    "vm.swappiness"
+   ],
+   "category": "memory",
+   "short": "A Linux setting from 0 to 200 that controls the relative preference for swapping pages versus reclaiming file backed memory. The default is 60.",
+   "why": "Zero delays swapping until memory is especially tight. The right setting depends on the speed of swap storage and the workload.",
+   "related": [
+    "swap",
+    "uvm",
+    "livelock",
+    "oom"
+   ]
+  },
+  {
+   "id": "swe-bench",
+   "term": "SWE-bench Verified",
+   "aka": [
+    "Verified SWE-bench"
+   ],
+   "category": "scoring",
+   "short": "A human reviewed subset of 500 SWE-bench tasks based on real issues from open source projects. Candidate patches are scored with tests.",
+   "why": "It measures work on existing codebases. The tests can miss valid fixes, and models may have encountered public solutions during training.",
+   "related": [
+    "benchmark",
+    "terminal-bench",
+    "agentic-coding"
+   ]
+  },
+  {
+   "id": "symmetric-quantisation",
+   "term": "Symmetric quantisation",
+   "aka": [
+    "symmetric",
+    "asymmetric quantisation"
+   ],
+   "category": "precision",
+   "short": "A quantisation scheme that maps zero to a fixed centre without learning an offset for each group. An asymmetric scheme can shift the mapping using a zero point.",
+   "why": "A shifted range can fit values that are uneven around zero. Which scheme runs faster depends on what the engine and hardware support.",
+   "related": [
+    "scale-factor",
+    "group-size",
+    "marlin"
+   ]
+  },
+  {
+   "id": "system-prompt",
+   "term": "System prompt",
+   "aka": [
+    "system message"
+   ],
+   "category": "agents",
+   "short": "Instructions supplied to set the assistant's role or behaviour. In a chat API they are often passed as a system message, which the template converts to the model's input format.",
+   "why": "It is one way to communicate rules. Tools may also be defined separately and inserted into the prompt by the template.",
+   "related": [
+    "chat-template",
+    "agent-harness",
+    "context-window",
+    "prefix-caching"
+   ]
+  },
+  {
+   "id": "target-model",
+   "term": "Target model",
+   "aka": [
+    "the big model"
+   ],
+   "category": "speculation",
+   "short": "The model you want to generate from. It scores the drafter's proposed tokens and supplies the probabilities used to verify or replace them.",
+   "why": "An exact speculative sampler preserves the target's output distribution. Matching a particular sampled reply is a separate question.",
+   "related": [
+    "draft-model",
+    "verification",
+    "speculative-decoding"
+   ]
+  },
+  {
+   "id": "tdp",
+   "term": "TDP",
+   "aka": [
+    "thermal design power"
+   ],
+   "category": "chips",
+   "short": "Thermal design power, a power figure in watts used to size a cooling system under specified conditions.",
+   "why": "It helps compare cooling needs. Actual power use and noise depend on the workload and the machine, and short boosts can exceed the design figure.",
+   "related": [
+    "max-q",
+    "cooling",
+    "gpu-clock"
+   ]
+  },
+  {
+   "id": "temperature",
+   "term": "Temperature",
+   "aka": [
+    "temp"
+   ],
+   "category": "dials",
+   "short": "A setting that changes how strongly the model favours its highest scoring next tokens. A lower positive temperature concentrates the odds, while many engines treat zero as greedy selection.",
+   "why": "Higher values can give more varied replies. Greedy selection alone does not guarantee identical output across different runtimes or hardware.",
+   "related": [
+    "sampling",
+    "deterministic-output",
+    "top-p",
+    "top-k"
+   ]
+  },
+  {
+   "id": "tensor-cores",
+   "term": "Tensor cores",
+   "aka": [],
+   "category": "chips",
+   "short": "Specialised GPU units that multiply and accumulate blocks of numbers used in matrix operations. The numeric formats they support depend on the chip generation.",
+   "why": "They accelerate a major part of neural network computation. A model can store weights in one format while a kernel uses another for its arithmetic.",
+   "related": [
+    "cuda-cores",
+    "precision",
+    "tflops",
+    "sm"
+   ]
+  },
+  {
+   "id": "tensor-parallelism",
+   "term": "Tensor parallelism",
+   "aka": [
+    "TP",
+    "tensor-parallel-size",
+    "TP2"
+   ],
+   "category": "wiring",
+   "short": "Splitting large tensors and their calculations across devices so the devices each process part of a layer and exchange results.",
+   "why": "It can distribute a model that is too big for one device. Frequent communication makes the speed and latency of the link important.",
+   "related": [
+    "pipeline-parallelism",
+    "all-reduce",
+    "nccl",
+    "world-size",
+    "roce"
+   ]
+  },
+  {
+   "id": "tensorrt",
+   "term": "TensorRT and TensorRT-LLM",
+   "aka": [
+    "TensorRT",
+    "TensorRT-LLM",
+    "trtllm"
+   ],
+   "category": "engines",
+   "short": "TensorRT optimises trained models for inference on NVIDIA GPUs and can compile them into engines. NVIDIA also provides a related toolkit for running language models.",
+   "why": "Some deployments build an engine ahead of time. The language model toolkit also supports a PyTorch backend, so the workflow depends on which one you use.",
+   "related": [
+    "vllm",
+    "modelopt",
+    "kernel",
+    "inference-engine"
+   ]
+  },
+  {
+   "id": "terminal-bench",
+   "term": "Terminal-Bench",
+   "aka": [
+    "Terminal Bench"
+   ],
+   "category": "scoring",
+   "short": "A benchmark that gives agents tasks to complete in a terminal environment. Tasks include instructions and tests that check the result.",
+   "why": "Scores depend on the model and the agent running it. Compare results from the same benchmark version.",
+   "related": [
+    "swe-bench",
+    "benchmark",
+    "agentic-loop"
+   ]
+  },
+  {
+   "id": "tflops",
+   "term": "TFLOPS",
+   "aka": [
+    "teraflops"
+   ],
+   "category": "memory",
+   "short": "Trillions of floating point operations per second. Chip specifications often quote a peak rate for a particular numeric format.",
+   "why": "Raw compute matters when there is enough arithmetic to keep the chip busy, as can happen during prompt processing. Compare figures for the same format and conditions.",
+   "related": [
+    "memory-bandwidth",
+    "precision",
+    "prefill",
+    "tensor-cores"
+   ]
+  },
+  {
+   "id": "heptagon-benchmark",
+   "term": "The heptagon benchmark",
+   "aka": [
+    "KCORES heptagon",
+    "bouncing balls test"
+   ],
+   "category": "scoring",
+   "short": "A KCORES coding challenge to create a simulation with twenty numbered balls bouncing inside a rotating seven sided shape. The prompt specifies details such as friction and spin.",
+   "why": "An animation makes some errors easy to spot. The project also lists criteria for checks that you might miss by watching it once.",
+   "related": [
+    "benchmark",
+    "reading-rule",
+    "workload"
+   ]
+  },
+  {
+   "id": "spec-prefill-cost",
+   "term": "The prefill cost of speculation",
+   "aka": [],
+   "category": "speculation",
+   "short": "Some speculative setups also need to prepare prompt state for a draft model before generation begins. Lookup methods do not run a separate model on the prompt.",
+   "why": "Extra work up front can offset faster generation. Measure the first token wait and the decode rate separately to see the tradeoff.",
+   "related": [
+    "speculative-decoding",
+    "prefill",
+    "cold-and-warm",
+    "ab-test"
+   ]
+  },
+  {
+   "id": "thinking-mode",
+   "term": "Thinking mode",
+   "aka": [
+    "enable_thinking",
+    "reasoning effort"
+   ],
+   "category": "dials",
+   "short": "A model or API setting that allows or controls extra reasoning work before the final answer. Some systems decide how much reasoning to use automatically.",
+   "why": "More reasoning can help on difficult tasks, but it can consume more tokens and time. The effect varies by model and task.",
+   "related": [
+    "reasoning-tokens",
+    "chain-of-thought",
+    "reasoning-parser",
+    "sampling"
+   ]
+  },
+  {
+   "id": "tmux",
+   "term": "tmux",
+   "aka": [
+    "terminal multiplexer"
+   ],
+   "category": "engines",
+   "short": "A terminal multiplexer. It runs terminal sessions you can detach from and reattach to, including after an SSH connection closes.",
+   "why": "Work inside a session can keep running on the host while you disconnect, as long as that host and its tmux server stay running.",
+   "related": [
+    "ssh",
+    "docker"
+   ]
+  },
+  {
+   "id": "token",
+   "term": "Token",
+   "aka": [
+    "tokens"
+   ],
+   "category": "foundations",
+   "short": "A unit of text a language model reads or writes. A token can be a whole word, part of a word, a space or punctuation. The tokenizer gives each token a number.",
+   "why": "Generation speed and context limits are commonly counted in tokens, so a word count gives you only a rough idea of how much room you need.",
+   "related": [
+    "tokenisation",
+    "tokens-per-second",
+    "context-window"
+   ]
+  },
+  {
+   "id": "tokenisation",
+   "term": "Tokenisation",
+   "aka": [
+    "tokenizer",
+    "tokeniser"
+   ],
+   "category": "foundations",
+   "short": "The step that splits raw text into tokens and turns them into numbers the model can read. Decoding does the reverse for the tokens the model writes.",
+   "why": "Different tokenizers can split the same sentence into different numbers of tokens.",
+   "related": [
+    "token",
+    "vocabulary"
+   ]
+  },
+  {
+   "id": "tokens-per-second",
+   "term": "Tokens per second",
+   "aka": [
+    "tok/s",
+    "TPS"
+   ],
+   "category": "serving",
+   "short": "The number of tokens processed or generated per second. A speed figure should say whether it measures prompt processing, one reply or the combined rate across requests.",
+   "why": "Prompt and reply lengths, concurrency and what is counted can all change the reported speed.",
+   "related": [
+    "decode",
+    "single-stream",
+    "workload",
+    "engine-decode-rate"
+   ]
+  },
+  {
+   "id": "tool-call-parser",
+   "term": "Tool call parser",
+   "aka": [
+    "--tool-call-parser"
+   ],
+   "category": "agents",
+   "short": "The part of the serving engine that reads the model's raw text and pulls the structured tool request out of it, since the model is still only writing text.",
+   "why": "The parser has to understand the model's output format. Check that a test response contains the expected tool name and arguments.",
+   "related": [
+    "tool-calling",
+    "reasoning-parser",
+    "chat-template",
+    "silent-failure"
+   ]
+  },
+  {
+   "id": "tool-calling",
+   "term": "Tool calling",
+   "aka": [
+    "function calling",
+    "tools array"
+   ],
+   "category": "agents",
+   "short": "A model response that requests a named operation and supplies its arguments. The calling application or a service executes the operation if the request is accepted.",
+   "why": "The result can go back to the model so the next response can use what the tool found or changed.",
+   "related": [
+    "tool-call-parser",
+    "agentic-loop",
+    "agent-harness",
+    "chat-template"
+   ]
+  },
+  {
+   "id": "top-k-routing",
+   "term": "Top k routing",
+   "aka": [
+    "experts per token",
+    "num_experts_per_tok"
+   ],
+   "category": "model-shape",
+   "short": "A rule that picks the k highest scoring eligible experts for a token. In Mixtral 8x7B, the router picks two out of eight in each layer.",
+   "why": "The model is trained with a routing setup. Increasing the number of experts at inference adds work, and any effect on quality has to be tested.",
+   "related": [
+    "router",
+    "expert",
+    "active-parameters"
+   ]
+  },
+  {
+   "id": "top-k",
+   "term": "top-k",
+   "aka": [],
+   "category": "dials",
+   "short": "A filter that ranks possible next tokens by score and uses position k as the cutoff before sampling.",
+   "why": "The setting gives you a direct way to limit the choices. Some implementations keep extra tokens when scores tie at the cutoff.",
+   "related": [
+    "top-p",
+    "min-p",
+    "sampling"
+   ]
+  },
+  {
+   "id": "top-p",
+   "term": "top-p",
+   "aka": [
+    "nucleus sampling"
+   ],
+   "category": "dials",
+   "short": "Keeping the most likely tokens until their cumulative probability reaches or exceeds p, then sampling from that set.",
+   "why": "The number of choices adapts to how concentrated the probabilities are.",
+   "related": [
+    "top-k",
+    "min-p",
+    "sampling",
+    "temperature"
+   ]
+  },
+  {
+   "id": "ttft",
+   "term": "TTFT",
+   "aka": [
+    "time to first token"
+   ],
+   "category": "serving",
+   "short": "Time to first token. From the client's point of view, it is the time from sending the request to receiving the first generated token.",
+   "why": "You feel it as dead air. It can include network time, queuing and prompt processing, so timing each part helps explain a slow start.",
+   "related": [
+    "prefill",
+    "decode",
+    "cold-and-warm",
+    "queue-time"
+   ]
+  },
+  {
+   "id": "tunnel",
+   "term": "Tunnel",
+   "aka": [
+    "port forward",
+    "SSH tunnel"
+   ],
+   "category": "engines",
+   "short": "A connection that carries other traffic between two points. With SSH port forwarding, connecting to a local port can send traffic to a service reachable from the SSH server.",
+   "why": "SSH authenticates the tunnel connection. Any separate checks on who is allowed to call the service come from how the tunnel and service are configured.",
+   "related": [
+    "ssh",
+    "api-key",
+    "openai-compatible"
+   ]
+  },
+  {
+   "id": "unified-memory",
+   "term": "Unified memory",
+   "aka": [
+    "shared memory",
+    "UMA"
+   ],
+   "category": "memory",
+   "short": "In hardware such as Apple Silicon, a pool of physical memory shared by the main processor and graphics processor.",
+   "why": "The processors can work on the same data without a copy between separate pools. The model still shares that capacity with the operating system and other applications.",
+   "related": [
+    "vram",
+    "host-ram",
+    "soc",
+    "uvm"
+   ]
+  },
+  {
+   "id": "uvm",
+   "term": "UVM",
+   "aka": [
+    "unified virtual memory",
+    "UVM driver"
+   ],
+   "category": "memory",
+   "short": "NVIDIA's Unified Virtual Memory support lets the CPU and GPU access managed data through a common address space. The underlying pages can be in different memory pools and can move between them.",
+   "why": "It simplifies sharing data between processors. Moving pages on demand can still cost time and bandwidth.",
+   "related": [
+    "unified-memory",
+    "swappiness",
+    "livelock"
+   ]
+  },
+  {
+   "id": "verification",
+   "term": "Verification",
+   "aka": [
+    "accept or reject"
+   ],
+   "category": "speculation",
+   "short": "The step where the target model scores the proposed tokens. In standard speculative sampling, verification keeps the accepted prefix, then uses a correction token if it encounters a rejection.",
+   "why": "The model can advance by several tokens when many guesses pass. Rejected proposals still cost time to produce and score.",
+   "related": [
+    "speculative-decoding",
+    "rejection-sampling",
+    "target-model",
+    "acceptance-rate"
+   ]
+  },
+  {
+   "id": "verify-download",
+   "term": "Verifying a download",
+   "aka": [
+    "checking a checkpoint"
+   ],
+   "category": "method",
+   "short": "Checking that the expected files arrived and match the intended version. An index tells you which shards should be present, and a trusted checksum can confirm their contents.",
+   "why": "A file with the expected name or size can still be damaged or different from the one you wanted.",
+   "related": [
+    "shard",
+    "checkpoint",
+    "safetensors"
+   ]
+  },
+  {
+   "id": "vllm",
+   "term": "vLLM",
+   "aka": [],
+   "category": "engines",
+   "short": "An open source engine for serving language models. It loads model weights, schedules requests and can spread work across several GPUs or machines.",
+   "why": "It can share cache memory efficiently across requests and expose a model through an API.",
+   "related": [
+    "sglang",
+    "llama-cpp",
+    "inference-engine",
+    "openai-compatible",
+    "tensor-parallelism"
+   ]
+  },
+  {
+   "id": "vocabulary",
+   "term": "Vocabulary",
+   "aka": [
+    "vocab size"
+   ],
+   "category": "foundations",
+   "short": "The list of tokens a tokenizer can represent, with a number for each one. A model is built for a particular vocabulary, though it can be extended by adapting the model too.",
+   "why": "More entries can let a tokenizer represent some text in fewer tokens, but the model needs room to represent those extra entries.",
+   "related": [
+    "token",
+    "tokenisation",
+    "embedding"
+   ]
+  },
+  {
+   "id": "vram",
+   "term": "VRAM",
+   "aka": [
+    "video memory",
+    "GPU memory"
+   ],
+   "category": "memory",
+   "short": "Memory a graphics card uses for data such as model weights, workspace and the conversation cache. A discrete graphics card typically has its own pool.",
+   "why": "If a model and its working data do not fit, some engines can use system memory for part of the job, usually with a speed cost.",
+   "related": [
+    "unified-memory",
+    "host-ram",
+    "oom",
+    "gpu-memory-utilisation"
+   ]
+  },
+  {
+   "id": "w4a16",
+   "term": "W4A16",
+   "aka": [
+    "4 bit weights and 16 bit activations"
+   ],
+   "category": "precision",
+   "short": "A mixed scheme: the weights are stored at 4 bits while the live numbers flowing through the model stay at 16 bits.",
+   "why": "It can shrink the largest part of a model while keeping the working values in FP16 or BF16. A suitable kernel lets the engine use the compact weights efficiently.",
+   "related": [
+    "activations",
+    "int4",
+    "w8a16",
+    "awq"
+   ]
+  },
+  {
+   "id": "w8a16",
+   "term": "W8A16",
+   "aka": [],
+   "category": "precision",
+   "short": "A scheme with 8 bit weights and 16 bit activations. The raw weights take twice the space of 4 bit weights, before scales and other data.",
+   "why": "It is worth testing when 4 bit weights lose too much accuracy and you still need smaller weights than a 16 bit model.",
+   "related": [
+    "w4a16",
+    "int8",
+    "quantisation"
+   ]
+  },
+  {
+   "id": "weight-loading",
+   "term": "Weight loading",
+   "aka": [
+    "load time",
+    "boot"
+   ],
+   "category": "engines",
+   "short": "The work of reading or mapping a model's weight files and preparing the data where the engine will use it.",
+   "why": "Large checkpoints can take time to load. A restart can still benefit from cached files, so record cold and warm load times separately.",
+   "related": [
+    "mmap",
+    "one-variable-at-a-time",
+    "jit-compile",
+    "page-cache"
+   ]
+  },
+  {
+   "id": "weights",
+   "term": "Weights",
+   "aka": [
+    "model weights",
+    "open weights"
+   ],
+   "category": "foundations",
+   "short": "The learned numbers a model uses to turn its input into a prediction. Downloaded model weights usually come with separate information telling the engine how to use them.",
+   "why": "The number of weights and how they are stored are a big part of how much space a model takes.",
+   "related": [
+    "parameters",
+    "checkpoint",
+    "activations",
+    "safetensors"
+   ]
+  },
+  {
+   "id": "workload",
+   "term": "Workload",
+   "aka": [
+    "content mix"
+   ],
+   "category": "serving",
+   "short": "The mix of work sent to a server, including prompt and output lengths, content and how requests arrive.",
+   "why": "Two workloads can have different cache use and drafting acceptance even on the same server. Measure requests like the ones you need to serve.",
+   "related": [
+    "tokens-per-second",
+    "acceptance-rate",
+    "benchmark",
+    "engine-decode-rate"
+   ]
+  },
+  {
+   "id": "worktree",
+   "term": "Worktree",
+   "aka": [
+    "git worktree"
+   ],
+   "category": "agents",
+   "short": "A checked out working directory for a Git repository. Linked worktrees have their own files and index and share most of the repository data.",
+   "why": "You can work on a different branch in a separate directory without changing the files in your main checkout.",
+   "related": [
+    "agentic-coding",
+    "agent-harness"
+   ]
+  },
+  {
+   "id": "world-size",
+   "term": "World size",
+   "aka": [
+    "WORLD_SIZE",
+    "number of processes"
+   ],
+   "category": "wiring",
+   "short": "The number of processes in a distributed group. A process rank identifies one member of that group. A node rank identifies a machine, which can run several processes.",
+   "why": "Participants need to agree on group size and have distinct ranks. A mismatch can cause errors or a wait at startup.",
+   "related": [
+    "tensor-parallelism",
+    "rendezvous",
+    "nccl"
+   ]
+  },
+  {
+   "id": "zombie-peer",
+   "term": "Zombie peer",
+   "aka": [
+    "leftover worker",
+    "stale worker"
+   ],
+   "category": "failures",
+   "short": "An informal name for a process left over from a previous distributed run. It can keep using resources or hold a port the new run expects.",
+   "why": "Check which process owns the port and which workers belong to the current run when diagnosing a launch conflict.",
+   "related": [
+    "rendezvous",
+    "nccl",
+    "worker-first",
+    "docker"
+   ]
+  }
+ ]
+}

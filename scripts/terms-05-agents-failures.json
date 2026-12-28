@@ -1,0 +1,814 @@
+[
+  {
+    "id": "instruct-vs-base",
+    "term": "Instruct model and base model",
+    "aka": [
+      "base model",
+      "instruct"
+    ],
+    "category": "behaviour",
+    "short": "A base model is generally released from pretraining before it has been tuned to follow requests. An instruct model has had additional training to respond to instructions, often in a chat format.",
+    "why": "A base model can continue a question as text. An instruct model is usually a better starting point when you want an answer or a tool call.",
+    "related": [
+      "fine-tuning",
+      "chat-template",
+      "system-prompt"
+    ]
+  },
+  {
+    "id": "fine-tuning",
+    "term": "Fine tuning",
+    "aka": [
+      "finetune",
+      "fine-tune"
+    ],
+    "category": "behaviour",
+    "short": "Extra training applied to an already trained model to push its behaviour toward a particular style, task or dataset, without starting again from nothing.",
+    "why": "It builds on existing training. Supervised fine tuning, or SFT, is one kind that trains on examples with desired outputs.",
+    "related": [
+      "instruct-vs-base",
+      "distillation",
+      "abliterated-model",
+      "lora"
+    ]
+  },
+  {
+    "id": "lora",
+    "term": "LoRA",
+    "aka": [
+      "low rank adaptation",
+      "adapter"
+    ],
+    "category": "behaviour",
+    "short": "Low rank adaptation. It keeps the original weights fixed and trains small matrices that change how selected layers behave.",
+    "why": "The resulting adapter can be much smaller than a full model. An engine can apply it separately or merge it into the weights.",
+    "related": [
+      "fine-tuning",
+      "weights",
+      "checkpoint"
+    ]
+  },
+  {
+    "id": "distillation",
+    "term": "Distillation",
+    "aka": [
+      "distilled model"
+    ],
+    "category": "behaviour",
+    "short": "Training a student model to reproduce behaviour from a teacher model or a group of models. The student often has fewer parameters and learns from the teacher's predictions.",
+    "why": "It can produce a smaller model through training. Quantisation saves space by changing how numerical values are represented.",
+    "related": [
+      "fine-tuning",
+      "quantisation",
+      "next-token-agreement"
+    ]
+  },
+  {
+    "id": "merge",
+    "term": "Merge",
+    "aka": [
+      "model merge",
+      "merged model"
+    ],
+    "category": "behaviour",
+    "short": "Combining parameters from two or more trained models or adaptations to create new weights.",
+    "why": "It can combine useful behaviours without serving each input model separately. The resulting checkpoint needs its own evaluation.",
+    "related": [
+      "abliterated-model",
+      "checkpoint",
+      "self-description"
+    ]
+  },
+  {
+    "id": "self-description",
+    "term": "Self description",
+    "aka": [
+      "which model are you"
+    ],
+    "category": "behaviour",
+    "short": "What a model says when you ask what it is. This is generated text like any other and it is not evidence about what is loaded.",
+    "why": "To establish what is loaded, check the engine's configuration and checkpoint revision. The name published by an API can be an alias.",
+    "related": [
+      "served-model-name",
+      "abliterated-model",
+      "merge",
+      "hallucination"
+    ]
+  },
+  {
+    "id": "hallucination",
+    "term": "Hallucination",
+    "aka": [
+      "confabulation"
+    ],
+    "category": "behaviour",
+    "short": "Generated content that makes an unsupported or false claim, such as a citation that does not exist.",
+    "why": "Fluency does not establish accuracy. Check important facts against evidence or test the behaviour the model describes.",
+    "related": [
+      "reading-rule",
+      "benchmark",
+      "chain-of-thought"
+    ]
+  },
+  {
+    "id": "system-prompt",
+    "term": "System prompt",
+    "aka": [
+      "system message"
+    ],
+    "category": "agents",
+    "short": "Instructions supplied to set the assistant's role or behaviour. In a chat API they are often passed as a system message, which the template converts to the model's input format.",
+    "why": "It is one way to communicate rules. Tools may also be defined separately and inserted into the prompt by the template.",
+    "related": [
+      "chat-template",
+      "agent-harness",
+      "context-window",
+      "prefix-caching"
+    ]
+  },
+  {
+    "id": "chat-template",
+    "term": "Chat template",
+    "aka": [
+      "jinja template",
+      "prompt format"
+    ],
+    "category": "agents",
+    "short": "The formatting rule that turns chat messages into the sequence a model reads. It can insert the role markers, message boundaries and tool descriptions the model expects.",
+    "why": "Using the wrong format can hurt output quality even if the server accepts the request.",
+    "related": [
+      "system-prompt",
+      "tool-call-parser",
+      "special-tokens",
+      "model-card"
+    ]
+  },
+  {
+    "id": "special-tokens",
+    "term": "Special tokens",
+    "aka": [
+      "control tokens",
+      "im_start"
+    ],
+    "category": "agents",
+    "short": "Tokens reserved for structure or control, such as a message boundary, padding or an end marker.",
+    "why": "The tokenizer and chat template use them to mark structure. A client can skip them when turning generated tokens into visible text.",
+    "related": [
+      "chat-template",
+      "tokenisation",
+      "degeneration"
+    ]
+  },
+  {
+    "id": "tool-calling",
+    "term": "Tool calling",
+    "aka": [
+      "function calling",
+      "tools array"
+    ],
+    "category": "agents",
+    "short": "A model response that requests a named operation and supplies its arguments. The calling application or a service executes the operation if the request is accepted.",
+    "why": "The result can go back to the model so the next response can use what the tool found or changed.",
+    "related": [
+      "tool-call-parser",
+      "agentic-loop",
+      "agent-harness",
+      "chat-template"
+    ]
+  },
+  {
+    "id": "tool-call-parser",
+    "term": "Tool call parser",
+    "aka": [
+      "--tool-call-parser"
+    ],
+    "category": "agents",
+    "short": "The part of the serving engine that reads the model's raw text and pulls the structured tool request out of it, since the model is still only writing text.",
+    "why": "The parser has to understand the model's output format. Check that a test response contains the expected tool name and arguments.",
+    "related": [
+      "tool-calling",
+      "reasoning-parser",
+      "chat-template",
+      "silent-failure"
+    ]
+  },
+  {
+    "id": "reasoning-parser",
+    "term": "Reasoning parser",
+    "aka": [
+      "--reasoning-parser"
+    ],
+    "category": "agents",
+    "short": "A server component that recognises reasoning text in a model's output and separates it from the answer, often returning the two in different fields.",
+    "why": "The parser and client need to agree on the format, or reasoning text can show up in the answer or the client can miss part of the response.",
+    "related": [
+      "thinking-mode",
+      "tool-call-parser",
+      "reasoning-tokens"
+    ]
+  },
+  {
+    "id": "agentic-loop",
+    "term": "Agentic loop",
+    "aka": [
+      "agent loop"
+    ],
+    "category": "agents",
+    "short": "The repeated cycle of asking a model what to do, running an approved tool if requested, and returning the result to the model. It ends when the task finishes or reaches a limit.",
+    "why": "This lets an agent use the result of one action to decide whether to edit a file, try another step or give a final answer.",
+    "related": [
+      "tool-calling",
+      "agent-harness",
+      "prefix-caching",
+      "context-pressure"
+    ]
+  },
+  {
+    "id": "agent-harness",
+    "term": "Agent harness",
+    "aka": [
+      "harness"
+    ],
+    "category": "agents",
+    "short": "The software that runs the agent's loop. It assembles context and messages, manages tool calls and decides how results are returned to the model.",
+    "why": "The harness affects which files and tools the model can work with, what gets sent to the model and when the agent stops.",
+    "related": [
+      "agentic-loop",
+      "inference-engine",
+      "tool-calling",
+      "worktree"
+    ]
+  },
+  {
+    "id": "agentic-coding",
+    "term": "Agentic coding",
+    "aka": [
+      "agent coding"
+    ],
+    "category": "agents",
+    "short": "Using an agent to work on a codebase by reading files, making edits and running tools such as tests over several steps.",
+    "why": "The model and its tools have to work together. A chat answer and a completed change measure different skills.",
+    "related": [
+      "agentic-loop",
+      "agent-harness",
+      "worktree",
+      "context-window"
+    ]
+  },
+  {
+    "id": "worktree",
+    "term": "Worktree",
+    "aka": [
+      "git worktree"
+    ],
+    "category": "agents",
+    "short": "A checked out working directory for a Git repository. Linked worktrees have their own files and index and share most of the repository data.",
+    "why": "You can work on a different branch in a separate directory without changing the files in your main checkout.",
+    "related": [
+      "agentic-coding",
+      "agent-harness"
+    ]
+  },
+  {
+    "id": "omp",
+    "term": "Oh My Pi",
+    "aka": [
+      "OMP",
+      "omp"
+    ],
+    "category": "agents",
+    "short": "Oh My Pi, a coding agent for the terminal that uses the command name omp. It supports local engines and hosted providers, including configurable compatible endpoints.",
+    "why": "It provides editing and other coding tools around the chosen model.",
+    "related": [
+      "agent-harness",
+      "agentic-coding",
+      "cache-hit-rate",
+      "openai-compatible"
+    ]
+  },
+  {
+    "id": "hermes",
+    "term": "Hermes Agent",
+    "aka": [
+      "Hermes"
+    ],
+    "category": "agents",
+    "short": "Hermes Agent, from Nous Research. It connects a chosen model to tools and can be used from a terminal or through supported messaging interfaces.",
+    "why": "The agent provides the tools and conversation handling. The model can come from different supported providers.",
+    "related": [
+      "agent-harness",
+      "openai-compatible",
+      "tool-call-parser"
+    ]
+  },
+  {
+    "id": "client-drift",
+    "term": "Client drift",
+    "aka": [
+      "stale model picker"
+    ],
+    "category": "agents",
+    "short": "An informal name for a client and server getting out of sync, for example when a client keeps asking for a model name that has changed.",
+    "why": "Compare the name in the request with the current server configuration. The same label could refer to different weights after a server change.",
+    "related": [
+      "served-model-name",
+      "silent-failure",
+      "agent-harness"
+    ]
+  },
+  {
+    "id": "degeneration",
+    "term": "Degeneration",
+    "aka": [
+      "token repetition",
+      "collapse"
+    ],
+    "category": "failures",
+    "short": "Generation that becomes repetitive or loses useful variety. A clear case is a phrase or token repeated until the response ends.",
+    "why": "A reply can have a normal token rate and still be stuck in a loop. Check the output as well as the timing.",
+    "related": [
+      "splicing",
+      "reading-rule",
+      "stress-run",
+      "speculative-decoding"
+    ]
+  },
+  {
+    "id": "splicing",
+    "term": "Splicing",
+    "aka": [
+      "stray output fragments"
+    ],
+    "category": "failures",
+    "short": "An informal label for stray fragments in otherwise readable output, such as an unexpected marker or a string of unrelated characters.",
+    "why": "The symptom can come from generation or from how the server and client handle the result. Compare the raw response and what the client displays before assigning a cause.",
+    "related": [
+      "degeneration",
+      "greedy-vs-probabilistic",
+      "reading-rule",
+      "length-threshold"
+    ]
+  },
+  {
+    "id": "length-threshold",
+    "term": "Length threshold",
+    "aka": [
+      "it only breaks when long"
+    ],
+    "category": "failures",
+    "short": "An input or output length at which a particular behaviour starts to show up in testing. The apparent boundary can vary with the prompts and server settings.",
+    "why": "Record the lengths and settings you tested. A successful short request gives limited evidence about much longer ones.",
+    "related": [
+      "splicing",
+      "degeneration",
+      "reading-rule",
+      "stress-run"
+    ]
+  },
+  {
+    "id": "silent-failure",
+    "term": "Silent failure",
+    "aka": [
+      "fails quietly"
+    ],
+    "category": "failures",
+    "short": "A feature fails without the error or warning you expected. For example, a request can return successfully but leave out a tool call that the client expected.",
+    "why": "A test that checks only the status code can miss it. Check the specific action or output the feature is meant to produce.",
+    "related": [
+      "tool-call-parser",
+      "network-interface",
+      "client-drift",
+      "check-what-it-sees"
+    ]
+  },
+  {
+    "id": "livelock",
+    "term": "Livelock",
+    "aka": [
+      "no forward progress"
+    ],
+    "category": "failures",
+    "short": "A situation where operations keep running or retrying without making useful progress.",
+    "why": "Work can look active while it is stuck. A measure of completed work can expose the problem even when a process is still using resources.",
+    "related": [
+      "uvm",
+      "swappiness",
+      "swap",
+      "silent-failure"
+    ]
+  },
+  {
+    "id": "hang",
+    "term": "Hang",
+    "aka": [
+      "stuck launch"
+    ],
+    "category": "failures",
+    "short": "A program or operation stops making observable progress and does not return when expected.",
+    "why": "A timeout or log can help locate where it got stuck. Some hangs are detected automatically, while others are visible only as a missing result.",
+    "related": [
+      "rendezvous",
+      "zombie-peer",
+      "livelock",
+      "worker-first"
+    ]
+  },
+  {
+    "id": "orphan-generation",
+    "term": "Orphan generation",
+    "aka": [
+      "abandoned request"
+    ],
+    "category": "failures",
+    "short": "A request that the client has abandoned but the server continues generating for, for example when a disconnect does not reach the cancellation handler.",
+    "why": "The abandoned work can keep using memory and a scheduling slot. Whether it stops depends on the server, client and any proxy between them.",
+    "related": [
+      "max-num-seqs",
+      "queue-time",
+      "concurrency"
+    ]
+  },
+  {
+    "id": "regression",
+    "term": "Regression",
+    "aka": [
+      "it used to work"
+    ],
+    "category": "method",
+    "short": "A loss of functionality, performance or quality compared with an earlier working version or configuration.",
+    "why": "A known good version and a failing version help narrow down what changed.",
+    "related": [
+      "baseline",
+      "image-digest",
+      "ab-test",
+      "one-variable-at-a-time"
+    ]
+  },
+  {
+    "id": "benchmark",
+    "term": "Benchmark",
+    "aka": [
+      "benchmarks"
+    ],
+    "category": "scoring",
+    "short": "A repeatable set of tasks or workloads with a scoring or measurement method. A benchmark can measure correctness, time, throughput or other properties.",
+    "why": "Check what it exercises and how it is scored before using the results to choose a model or server.",
+    "related": [
+      "swe-bench",
+      "eval-suite",
+      "reading-rule",
+      "hallucination"
+    ]
+  },
+  {
+    "id": "swe-bench",
+    "term": "SWE-bench Verified",
+    "aka": [
+      "Verified SWE-bench"
+    ],
+    "category": "scoring",
+    "short": "A human reviewed subset of 500 SWE-bench tasks based on real issues from open source projects. Candidate patches are scored with tests.",
+    "why": "It measures work on existing codebases. The tests can miss valid fixes, and models may have encountered public solutions during training.",
+    "related": [
+      "benchmark",
+      "terminal-bench",
+      "agentic-coding"
+    ]
+  },
+  {
+    "id": "terminal-bench",
+    "term": "Terminal-Bench",
+    "aka": [
+      "Terminal Bench"
+    ],
+    "category": "scoring",
+    "short": "A benchmark that gives agents tasks to complete in a terminal environment. Tasks include instructions and tests that check the result.",
+    "why": "Scores depend on the model and the agent running it. Compare results from the same benchmark version.",
+    "related": [
+      "swe-bench",
+      "benchmark",
+      "agentic-loop"
+    ]
+  },
+  {
+    "id": "heptagon-benchmark",
+    "term": "The heptagon benchmark",
+    "aka": [
+      "KCORES heptagon",
+      "bouncing balls test"
+    ],
+    "category": "scoring",
+    "short": "A KCORES coding challenge to create a simulation with twenty numbered balls bouncing inside a rotating seven sided shape. The prompt specifies details such as friction and spin.",
+    "why": "An animation makes some errors easy to spot. The project also lists criteria for checks that you might miss by watching it once.",
+    "related": [
+      "benchmark",
+      "reading-rule",
+      "workload"
+    ]
+  },
+  {
+    "id": "perplexity",
+    "term": "Perplexity",
+    "aka": [
+      "PPL"
+    ],
+    "category": "scoring",
+    "short": "A measure of how much probability a language model assigns to the observed tokens in a text. Lower perplexity means it assigned higher probabilities on average.",
+    "why": "It can help compare a model before and after compression on the same text and tokenizer. It does not directly measure task accuracy.",
+    "related": [
+      "quantisation",
+      "benchmark",
+      "next-token-agreement"
+    ]
+  },
+  {
+    "id": "gsm8k",
+    "term": "GSM8K",
+    "aka": [],
+    "category": "scoring",
+    "short": "A dataset of about 8,500 grade school arithmetic word problems. Many require several calculation steps.",
+    "why": "Answers can be graded against known results. A score describes performance on this type of problem.",
+    "related": [
+      "benchmark",
+      "thinking-mode",
+      "eval-suite"
+    ]
+  },
+  {
+    "id": "ifbench",
+    "term": "IFBench",
+    "aka": [
+      "instruction following benchmark"
+    ],
+    "category": "scoring",
+    "short": "A benchmark that measures whether models follow precise instructions the evaluator can check, such as constraints on the output.",
+    "why": "It can reveal instruction following failures that a test of factual knowledge would miss.",
+    "related": [
+      "benchmark",
+      "tool-calling",
+      "eval-suite"
+    ]
+  },
+  {
+    "id": "next-token-agreement",
+    "term": "Next token agreement",
+    "aka": [],
+    "category": "scoring",
+    "short": "The share of tested token positions where two models rank the same token first, given the same preceding tokens.",
+    "why": "It shows agreement on the tested inputs. The models can still assign different probabilities or perform differently on tasks.",
+    "related": [
+      "quantisation",
+      "distillation",
+      "perplexity"
+    ]
+  },
+  {
+    "id": "eval-suite",
+    "term": "Eval suite",
+    "aka": [
+      "evals"
+    ],
+    "category": "scoring",
+    "short": "A collection of evaluations grouped to cover several cases, tasks or behaviours.",
+    "why": "Looking at the individual results can show where one overall score hides a weakness.",
+    "related": [
+      "benchmark",
+      "swe-bench",
+      "gsm8k"
+    ]
+  },
+  {
+    "id": "open-weight",
+    "term": "Open weight and open source",
+    "aka": [
+      "open weights"
+    ],
+    "category": "licensing",
+    "short": "Open weight means model weights are available, subject to the terms attached to them. Under the Open Source Initiative's AI definition, an open source system also needs freedoms to use, study, change and share it and the materials needed to modify it.",
+    "why": "Check the actual licence and what has been released. Access to weights alone does not tell you what you can redistribute or reproduce.",
+    "related": [
+      "licence",
+      "weights",
+      "hugging-face"
+    ]
+  },
+  {
+    "id": "licence",
+    "term": "Licence",
+    "aka": [
+      "license",
+      "MIT",
+      "Apache 2.0"
+    ],
+    "category": "licensing",
+    "short": "The terms under which you are allowed to use, change or share a model or its code.",
+    "why": "MIT and Apache 2.0 are permissive licences with notice requirements. Apache 2.0 also includes an explicit patent grant. Check which terms cover the specific code and weights.",
+    "related": [
+      "open-weight",
+      "model-card"
+    ]
+  },
+  {
+    "id": "falsifier",
+    "term": "Falsifier",
+    "aka": [
+      "what would prove me wrong"
+    ],
+    "category": "method",
+    "short": "An observation that would conflict with a proposed explanation or prediction.",
+    "why": "Write down what would count against the claim before testing. Then consider whether the test was capable of observing it.",
+    "related": [
+      "ab-test",
+      "reproducer",
+      "check-what-it-sees",
+      "absence-of-evidence"
+    ]
+  },
+  {
+    "id": "absence-of-evidence",
+    "term": "Interpreting a test with no failures",
+    "aka": [
+      "absence of evidence",
+      "nothing contradicted it"
+    ],
+    "category": "method",
+    "short": "Seeing no failures in a test leaves open the possibility that failures occur outside the cases you tried or too rarely for this test to catch.",
+    "why": "The number of trials and how they were chosen determine what you can infer from a run with no failures.",
+    "related": [
+      "check-what-it-sees",
+      "falsifier",
+      "silent-failure"
+    ]
+  },
+  {
+    "id": "check-what-it-sees",
+    "term": "Name what the check compared",
+    "aka": [
+      "a check that cannot see"
+    ],
+    "category": "method",
+    "short": "State which inputs, outputs and conditions a check actually observed. A comparison needs observations from each side.",
+    "why": "A test result is easier to interpret when you can see what was compared and what was outside its coverage.",
+    "related": [
+      "absence-of-evidence",
+      "silent-failure",
+      "falsifier"
+    ]
+  },
+  {
+    "id": "ab-test",
+    "term": "A/B test",
+    "aka": [
+      "arm",
+      "controlled comparison"
+    ],
+    "category": "method",
+    "short": "A controlled comparison of two versions or settings. Assigning trials randomly or alternating comparable runs can help limit the effect of background changes.",
+    "why": "With repeated trials you can see whether a measured difference is larger than normal variation.",
+    "related": [
+      "one-variable-at-a-time",
+      "baseline",
+      "falsifier",
+      "autotune-lottery"
+    ]
+  },
+  {
+    "id": "one-variable-at-a-time",
+    "term": "One variable at a time",
+    "aka": [],
+    "category": "method",
+    "short": "Changing one factor while holding other conditions fixed to see what that factor does in the current setup.",
+    "why": "It can isolate a simple change. If settings interact, testing combinations can reveal effects that single changes miss.",
+    "related": [
+      "ab-test",
+      "weight-loading",
+      "baseline"
+    ]
+  },
+  {
+    "id": "baseline",
+    "term": "Baseline",
+    "aka": [
+      "control"
+    ],
+    "category": "method",
+    "short": "A reference result used for comparison, such as a run of the current configuration before you change it.",
+    "why": "A useful baseline records the workload and method. Repeat it if conditions may have changed enough to affect the comparison.",
+    "related": [
+      "ab-test",
+      "regression",
+      "measurement-method",
+      "autotune-lottery"
+    ]
+  },
+  {
+    "id": "measurement-method",
+    "term": "Measurement method",
+    "aka": [
+      "how the number was taken"
+    ],
+    "category": "method",
+    "short": "Exactly how a figure was produced: what the server reported, what was counted, over what window, on how many requests.",
+    "why": "Two reports using the same metric name can count different things. State where the timing began, where it ended and how results were combined.",
+    "related": [
+      "baseline",
+      "engine-decode-rate",
+      "streaming",
+      "prompt-reuse-trap"
+    ]
+  },
+  {
+    "id": "reproducer",
+    "term": "Reproducer",
+    "aka": [
+      "minimal reproduction"
+    ],
+    "category": "method",
+    "short": "An example that reliably shows a bug and includes the inputs, settings or steps needed to make it happen. A minimal example removes details that do not affect the result.",
+    "why": "It makes the defect easier to investigate. Run it after a fix and use broader tests to check related cases.",
+    "related": [
+      "stress-run",
+      "deterministic-output",
+      "falsifier",
+      "ab-test"
+    ]
+  },
+  {
+    "id": "stress-run",
+    "term": "Stress run",
+    "aka": [
+      "stress test"
+    ],
+    "category": "method",
+    "short": "A test that applies heavy demand to see how a service behaves under pressure. A soak test instead keeps a workload running for an extended period.",
+    "why": "These tests can reveal resource leaks or failures that short runs miss. Report the load, duration and failures observed.",
+    "related": [
+      "reproducer",
+      "cold-and-warm",
+      "length-threshold",
+      "degeneration"
+    ]
+  },
+  {
+    "id": "reading-rule",
+    "term": "Read the output yourself",
+    "aka": [
+      "the reading rule"
+    ],
+    "category": "method",
+    "short": "Having a person check actual responses against the task and its requirements.",
+    "why": "Human review can catch mistakes that speed and format checks miss. When a task has a known answer or a testable result, automated checks can also measure correctness.",
+    "related": [
+      "hallucination",
+      "benchmark",
+      "length-threshold",
+      "splicing"
+    ]
+  },
+  {
+    "id": "recipe",
+    "term": "Recipe",
+    "aka": [
+      "community recipe"
+    ],
+    "category": "method",
+    "short": "A documented setup for running a model or workload. It can include the model revision, software versions, hardware, settings and launch steps.",
+    "why": "Use it as a starting point and adapt the parts that depend on your machine, such as its paths or network interfaces.",
+    "related": [
+      "network-interface",
+      "image-digest",
+      "patch",
+      "docker"
+    ]
+  },
+  {
+    "id": "verify-download",
+    "term": "Verifying a download",
+    "aka": [
+      "checking a checkpoint"
+    ],
+    "category": "method",
+    "short": "Checking that the expected files arrived and match the intended version. An index tells you which shards should be present, and a trusted checksum can confirm their contents.",
+    "why": "A file with the expected name or size can still be damaged or different from the one you wanted.",
+    "related": [
+      "shard",
+      "checkpoint",
+      "safetensors"
+    ]
+  },
+  {
+    "id": "pass-mark",
+    "term": "Pass mark",
+    "aka": [
+      "usability threshold"
+    ],
+    "category": "method",
+    "short": "A value set in advance that a measurement or score has to reach for a test to pass.",
+    "why": "Pick a mark that reflects how the service will be used, such as a maximum wait before the first token or a minimum success rate.",
+    "related": [
+      "tokens-per-second",
+      "baseline",
+      "benchmark"
+    ]
+  }
+]

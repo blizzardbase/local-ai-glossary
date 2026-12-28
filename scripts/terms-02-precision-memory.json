@@ -1,0 +1,791 @@
+[
+  {
+    "id": "quantisation",
+    "term": "Quantisation",
+    "aka": [
+      "quantization",
+      "quant"
+    ],
+    "category": "precision",
+    "short": "Representing a model's numbers with a smaller set of possible values, for example by storing weights with 4 bits instead of 16.",
+    "why": "It can make a model fit in less memory. The goal is to save space while keeping the model's output useful.",
+    "related": [
+      "fp16",
+      "int4",
+      "nvfp4",
+      "awq",
+      "calibration"
+    ]
+  },
+  {
+    "id": "precision",
+    "term": "Precision",
+    "aka": [
+      "numeric format",
+      "dtype"
+    ],
+    "category": "precision",
+    "short": "How finely a numeric format can distinguish nearby values. Bit count matters, but two formats with the same number of bits can trade precision for range in different ways.",
+    "why": "When comparing size or speed, check the actual formats used for the weights, the working numbers and the cache.",
+    "related": [
+      "quantisation",
+      "fp32",
+      "fp8",
+      "tflops"
+    ]
+  },
+  {
+    "id": "fp32",
+    "term": "FP32",
+    "aka": [
+      "full precision",
+      "float32"
+    ],
+    "category": "precision",
+    "short": "A 32 bit floating point format, also called single precision. It uses twice the space per value of FP16 or BF16 and can represent finer differences.",
+    "why": "Even when a model stores numbers in a smaller format, hardware can use FP32 to add up intermediate results.",
+    "related": [
+      "fp16",
+      "bf16",
+      "precision"
+    ]
+  },
+  {
+    "id": "fp16",
+    "term": "FP16",
+    "aka": [
+      "half precision",
+      "float16"
+    ],
+    "category": "precision",
+    "short": "A 16 bit floating point format, also called half precision. It stores finer steps than BF16 near the same number, but has a narrower range.",
+    "why": "It uses half the space per value of FP32. Whether it fits a calculation depends on both the precision and the range needed.",
+    "related": [
+      "bf16",
+      "fp32",
+      "kv-cache-quantisation"
+    ]
+  },
+  {
+    "id": "bf16",
+    "term": "BF16",
+    "aka": [
+      "bfloat16"
+    ],
+    "category": "precision",
+    "short": "A 16 bit floating point format with about the same numeric range as FP32. It gives up finer steps between nearby numbers compared with FP16.",
+    "why": "The wider range can help avoid overflow. You will see BF16 in training, published weights and inference.",
+    "related": [
+      "fp16",
+      "quantisation",
+      "checkpoint"
+    ]
+  },
+  {
+    "id": "fp8",
+    "term": "FP8",
+    "aka": [
+      "float8"
+    ],
+    "category": "precision",
+    "short": "A family of 8 bit floating point formats. Each value takes half the space of a 16 bit one before extra scaling data, and some newer accelerators can do arithmetic on it directly.",
+    "why": "Engines can use FP8 to shrink weights, activations or the conversation cache. The supported formats and quality depend on the model and how it is run.",
+    "related": [
+      "fp8-e4m3",
+      "fp4",
+      "kv-cache-quantisation",
+      "int8"
+    ]
+  },
+  {
+    "id": "fp8-e4m3",
+    "term": "fp8_e4m3",
+    "aka": [
+      "e4m3",
+      "fp8 e4m3"
+    ],
+    "category": "precision",
+    "short": "A version of 8 bit floating point with one sign bit, four exponent bits and three fraction bits.",
+    "why": "It keeps finer steps over a smaller range than E5M2. Some serving engines offer it as a format for the key and value cache.",
+    "related": [
+      "fp8",
+      "kv-cache-quantisation",
+      "kv-cache"
+    ]
+  },
+  {
+    "id": "fp4",
+    "term": "FP4",
+    "aka": [
+      "float4",
+      "4 bit float"
+    ],
+    "category": "precision",
+    "short": "A family of floating point formats that use four bits per value. Practical schemes also store scales so each block can represent an appropriate range.",
+    "why": "The raw values take one quarter of the space of 16 bit values. The full model needs extra space for scales and anything left at higher precision.",
+    "related": [
+      "nvfp4",
+      "int4",
+      "quantisation",
+      "tflops"
+    ]
+  },
+  {
+    "id": "nvfp4",
+    "term": "NVFP4",
+    "aka": [
+      "NVIDIA FP4"
+    ],
+    "category": "precision",
+    "short": "NVIDIA's 4 bit floating point scheme, which uses a scale for each small block and another scale for the whole tensor.",
+    "why": "Supported accelerators can compute with NVFP4 directly. How much speed you gain depends on the hardware, the engine and the workload.",
+    "related": [
+      "fp4",
+      "scale-factor",
+      "group-size",
+      "modelopt",
+      "quantisation"
+    ]
+  },
+  {
+    "id": "int4",
+    "term": "INT4",
+    "aka": [
+      "4 bit integer"
+    ],
+    "category": "precision",
+    "short": "An integer format with 16 possible codes. In a quantised model those codes usually stand for weight values through a scale, sometimes with an offset as well.",
+    "why": "INT4 is used in low bit weight formats such as ones produced by AWQ and GPTQ. The engine may convert those weights before doing the arithmetic.",
+    "related": [
+      "awq",
+      "gptq",
+      "fp4",
+      "int8",
+      "marlin"
+    ]
+  },
+  {
+    "id": "int8",
+    "term": "INT8",
+    "aka": [
+      "8 bit integer",
+      "W8"
+    ],
+    "category": "precision",
+    "short": "An eight bit integer format. Each value takes half as much raw storage as a 16 bit one, before the scales or other extra data are counted.",
+    "why": "Eight bits give more levels to represent values than four bits. It is an option when a smaller format loses too much accuracy.",
+    "related": [
+      "int4",
+      "fp8",
+      "quantisation"
+    ]
+  },
+  {
+    "id": "w4a16",
+    "term": "W4A16",
+    "aka": [
+      "4 bit weights and 16 bit activations"
+    ],
+    "category": "precision",
+    "short": "A mixed scheme: the weights are stored at 4 bits while the live numbers flowing through the model stay at 16 bits.",
+    "why": "It can shrink the largest part of a model while keeping the working values in FP16 or BF16. A suitable kernel lets the engine use the compact weights efficiently.",
+    "related": [
+      "activations",
+      "int4",
+      "w8a16",
+      "awq"
+    ]
+  },
+  {
+    "id": "w8a16",
+    "term": "W8A16",
+    "aka": [],
+    "category": "precision",
+    "short": "A scheme with 8 bit weights and 16 bit activations. The raw weights take twice the space of 4 bit weights, before scales and other data.",
+    "why": "It is worth testing when 4 bit weights lose too much accuracy and you still need smaller weights than a 16 bit model.",
+    "related": [
+      "w4a16",
+      "int8",
+      "quantisation"
+    ]
+  },
+  {
+    "id": "group-size",
+    "term": "Group size",
+    "aka": [
+      "quantisation group",
+      "block size in quantisation"
+    ],
+    "category": "precision",
+    "short": "How many numbers share a scale in grouped quantisation. Different formats can use different group sizes, such as 32 or 128 values.",
+    "why": "Smaller groups can better match the range of their values, at the cost of more scales and sometimes different kernel requirements.",
+    "related": [
+      "scale-factor",
+      "quantisation",
+      "nvfp4",
+      "awq"
+    ]
+  },
+  {
+    "id": "scale-factor",
+    "term": "Scale factor",
+    "aka": [
+      "scale",
+      "quantisation scale"
+    ],
+    "category": "precision",
+    "short": "A multiplier that turns quantised codes into approximate values on the original scale. Some schemes also use a separate zero point to shift the mapping.",
+    "why": "Different groups can use different ranges even when their stored codes are the same size.",
+    "related": [
+      "group-size",
+      "quantisation",
+      "symmetric-quantisation"
+    ]
+  },
+  {
+    "id": "symmetric-quantisation",
+    "term": "Symmetric quantisation",
+    "aka": [
+      "symmetric",
+      "asymmetric quantisation"
+    ],
+    "category": "precision",
+    "short": "A quantisation scheme that maps zero to a fixed centre without learning an offset for each group. An asymmetric scheme can shift the mapping using a zero point.",
+    "why": "A shifted range can fit values that are uneven around zero. Which scheme runs faster depends on what the engine and hardware support.",
+    "related": [
+      "scale-factor",
+      "group-size",
+      "marlin"
+    ]
+  },
+  {
+    "id": "calibration",
+    "term": "Calibration",
+    "aka": [
+      "calibration set"
+    ],
+    "category": "precision",
+    "short": "Using representative inputs to measure the values a model produces before choosing settings for quantisation, such as scales or clipping ranges.",
+    "why": "Calibration gives the compressor examples of what the model sees in use. The right data and amount depend on the method and intended workload.",
+    "related": [
+      "awq",
+      "quantisation",
+      "modelopt",
+      "perplexity"
+    ]
+  },
+  {
+    "id": "modelopt",
+    "term": "ModelOpt",
+    "aka": [
+      "TensorRT Model Optimizer"
+    ],
+    "category": "precision",
+    "short": "NVIDIA's toolkit for optimising models for deployment. It includes quantisation recipes, calibration and export for formats such as NVFP4.",
+    "why": "It can turn an existing model into a checkpoint compatible with supported inference engines.",
+    "related": [
+      "nvfp4",
+      "calibration",
+      "quantisation",
+      "tensorrt"
+    ]
+  },
+  {
+    "id": "awq",
+    "term": "AWQ",
+    "aka": [
+      "activation aware weight quantisation"
+    ],
+    "category": "precision",
+    "short": "Activation aware weight quantisation. It looks at model activations to identify important weight channels, then scales those channels before applying low bit quantisation.",
+    "why": "It aims to preserve more of the model's output quality than rounding weights without that information.",
+    "related": [
+      "int4",
+      "gptq",
+      "calibration",
+      "w4a16",
+      "marlin"
+    ]
+  },
+  {
+    "id": "gptq",
+    "term": "GPTQ",
+    "aka": [],
+    "category": "precision",
+    "short": "A method for quantising trained weights. It works through layers, adjusting weights that have yet to be rounded to make up for errors already introduced.",
+    "why": "It can produce useful models at 3 or 4 bits per weight. The exact settings and original model affect the result.",
+    "related": [
+      "awq",
+      "int4",
+      "quantisation"
+    ]
+  },
+  {
+    "id": "gguf",
+    "term": "GGUF",
+    "aka": [
+      ".gguf"
+    ],
+    "category": "precision",
+    "short": "A file format for model tensors and metadata such as the architecture and tokenizer. It supports different precisions, and a large model can be split across several GGUF files.",
+    "why": "Tools such as llama.cpp use it for loading models. Check the encoding in the file name or metadata to see how the weights were stored.",
+    "related": [
+      "llama-cpp",
+      "q4-k-m",
+      "iq4-xs",
+      "safetensors"
+    ]
+  },
+  {
+    "id": "q4-k-m",
+    "term": "Q4_K_M",
+    "aka": [
+      "K quants",
+      "Q4 K M"
+    ],
+    "category": "precision",
+    "short": "A llama.cpp quantisation preset for GGUF models. It puts most weights in a roughly 4 bit K quant format and keeps some tensors at higher precision.",
+    "why": "The full file size can differ from a calculation based on exactly 4 bits per weight. Compare the actual files and test output quality.",
+    "related": [
+      "gguf",
+      "iq4-xs",
+      "quantisation"
+    ]
+  },
+  {
+    "id": "iq4-xs",
+    "term": "IQ4_XS",
+    "aka": [
+      "IQ4 XS"
+    ],
+    "category": "precision",
+    "short": "A compact nonlinear quantisation type supported by llama.cpp. Its blocks use a table of possible values and scales, taking about 4.25 bits per weight for tensors that use this type.",
+    "why": "A model can mix this type with others. File size and speed depend on the mix and the engine's kernels.",
+    "related": [
+      "q4-k-m",
+      "gguf",
+      "quantisation"
+    ]
+  },
+  {
+    "id": "marlin",
+    "term": "Marlin",
+    "aka": [
+      "marlin kernel",
+      "moe-backend marlin"
+    ],
+    "category": "precision",
+    "short": "A tuned NVIDIA GPU kernel that combines unpacking 4 bit integer weights and multiplying them by 16 bit floating point activations.",
+    "why": "The kernel reduces the overhead of using compressed weights. The speed advantage depends on the hardware and how much work is batched together.",
+    "related": [
+      "kernel",
+      "int4",
+      "awq",
+      "symmetric-quantisation"
+    ]
+  },
+  {
+    "id": "abliterated-model",
+    "term": "Abliterated model",
+    "aka": [
+      "abliteration"
+    ],
+    "category": "precision",
+    "short": "A model modified by removing parts of a learned response pattern to make it refuse requests less often.",
+    "why": "It can still refuse some requests, and its behaviour can differ from the original in other ways.",
+    "related": [
+      "checkpoint",
+      "fine-tuning",
+      "self-description"
+    ]
+  },
+  {
+    "id": "vram",
+    "term": "VRAM",
+    "aka": [
+      "video memory",
+      "GPU memory"
+    ],
+    "category": "memory",
+    "short": "Memory a graphics card uses for data such as model weights, workspace and the conversation cache. A discrete graphics card typically has its own pool.",
+    "why": "If a model and its working data do not fit, some engines can use system memory for part of the job, usually with a speed cost.",
+    "related": [
+      "unified-memory",
+      "host-ram",
+      "oom",
+      "gpu-memory-utilisation"
+    ]
+  },
+  {
+    "id": "unified-memory",
+    "term": "Unified memory",
+    "aka": [
+      "shared memory",
+      "UMA"
+    ],
+    "category": "memory",
+    "short": "In hardware such as Apple Silicon, a pool of physical memory shared by the main processor and graphics processor.",
+    "why": "The processors can work on the same data without a copy between separate pools. The model still shares that capacity with the operating system and other applications.",
+    "related": [
+      "vram",
+      "host-ram",
+      "soc",
+      "uvm"
+    ]
+  },
+  {
+    "id": "uvm",
+    "term": "UVM",
+    "aka": [
+      "unified virtual memory",
+      "UVM driver"
+    ],
+    "category": "memory",
+    "short": "NVIDIA's Unified Virtual Memory support lets the CPU and GPU access managed data through a common address space. The underlying pages can be in different memory pools and can move between them.",
+    "why": "It simplifies sharing data between processors. Moving pages on demand can still cost time and bandwidth.",
+    "related": [
+      "unified-memory",
+      "swappiness",
+      "livelock"
+    ]
+  },
+  {
+    "id": "memory-bandwidth",
+    "term": "Memory bandwidth",
+    "aka": [
+      "GB/s",
+      "bandwidth"
+    ],
+    "category": "memory",
+    "short": "The rate at which data can move between a processor and memory, often measured in gigabytes per second.",
+    "why": "With a small batch, generating one token can spend much of its time reading weights or cached attention data. That makes memory bandwidth an important speed limit.",
+    "related": [
+      "tflops",
+      "size-vs-speed",
+      "decode",
+      "gddr-lpddr-hbm"
+    ]
+  },
+  {
+    "id": "size-vs-speed",
+    "term": "Gigabytes and gigabytes per second",
+    "aka": [
+      "GB vs GB/s"
+    ],
+    "category": "memory",
+    "short": "GB is a size: how much a thing can hold. GB/s is a speed: how fast you can move data in and out. They look alike and measure completely different things.",
+    "why": "Capacity helps determine what fits. Bandwidth helps determine how quickly the machine can feed that data to the chip.",
+    "related": [
+      "memory-bandwidth",
+      "vram",
+      "tflops"
+    ]
+  },
+  {
+    "id": "tflops",
+    "term": "TFLOPS",
+    "aka": [
+      "teraflops"
+    ],
+    "category": "memory",
+    "short": "Trillions of floating point operations per second. Chip specifications often quote a peak rate for a particular numeric format.",
+    "why": "Raw compute matters when there is enough arithmetic to keep the chip busy, as can happen during prompt processing. Compare figures for the same format and conditions.",
+    "related": [
+      "memory-bandwidth",
+      "precision",
+      "prefill",
+      "tensor-cores"
+    ]
+  },
+  {
+    "id": "kv-cache",
+    "term": "KV cache",
+    "aka": [
+      "key value cache"
+    ],
+    "category": "memory",
+    "short": "A store of attention keys and values computed for tokens the model has already processed. The model can reuse them to generate the next token.",
+    "why": "In full attention layers the cache grows with the sequence. Layers that look back only a fixed distance can cap their cache size.",
+    "related": [
+      "attention",
+      "prefix-caching",
+      "kv-cache-quantisation",
+      "oom",
+      "block-size"
+    ]
+  },
+  {
+    "id": "kv-cache-quantisation",
+    "term": "KV cache quantisation",
+    "aka": [
+      "q8_0 KV",
+      "q4_0 KV",
+      "kv-cache-dtype"
+    ],
+    "category": "memory",
+    "short": "Storing the attention cache in a smaller numeric format, such as FP8 instead of BF16, to save space per cached token.",
+    "why": "It can leave room for longer contexts or more requests. The savings for the whole process and the effect on output depend on the format, model and workload.",
+    "related": [
+      "kv-cache",
+      "fp8-e4m3",
+      "context-window",
+      "quantisation"
+    ]
+  },
+  {
+    "id": "block-size",
+    "term": "Block size",
+    "aka": [
+      "page size",
+      "--block-size"
+    ],
+    "category": "memory",
+    "short": "Serving engines store the conversation cache in fixed size chunks rather than one continuous run, and this is how many tokens go in a chunk.",
+    "why": "Blocks let an engine allocate cache space as requests grow. The size can affect how much space is left unused in the last block and which kernels can use it.",
+    "related": [
+      "kv-cache",
+      "prefix-caching",
+      "vllm"
+    ]
+  },
+  {
+    "id": "gpu-memory-utilisation",
+    "term": "GPU memory utilisation",
+    "aka": [
+      "--gpu-memory-utilization"
+    ],
+    "category": "memory",
+    "short": "In vLLM, a fraction of GPU memory that can be set as a budget for an engine instance.",
+    "why": "A smaller budget leaves more room for other processes but can leave less space for the engine's cache. Other processes can still allocate their own memory.",
+    "related": [
+      "vram",
+      "kv-cache",
+      "oom",
+      "vllm"
+    ]
+  },
+  {
+    "id": "oom",
+    "term": "OOM",
+    "aka": [
+      "out of memory"
+    ],
+    "category": "memory",
+    "short": "An out of memory error happens when an allocation cannot be satisfied.",
+    "why": "A model can run out of memory while loading weights or later while handling requests. The error can fail a request or stop a process, depending on how it is handled.",
+    "related": [
+      "kv-cache",
+      "gpu-memory-utilisation",
+      "vram",
+      "context-window"
+    ]
+  },
+  {
+    "id": "host-ram",
+    "term": "Host RAM",
+    "aka": [
+      "system memory",
+      "host memory"
+    ],
+    "category": "memory",
+    "short": "The system memory available to the main processor. A discrete graphics card usually has separate device memory.",
+    "why": "Keeping data in host RAM can increase the amount a model can use, but the path to a discrete GPU is usually slower than its own memory.",
+    "related": [
+      "vram",
+      "unified-memory",
+      "cpu-offload",
+      "ddr4-ddr5"
+    ]
+  },
+  {
+    "id": "gpu-offload",
+    "term": "GPU offload",
+    "aka": [
+      "n-gpu-layers",
+      "layer offload"
+    ],
+    "category": "memory",
+    "short": "Moving model work and data to a GPU. In llama.cpp the GPU layers setting controls how many layers the engine puts there.",
+    "why": "It lets you use the GPU for part of a model even when the whole model does not fit. The speed gain depends on the hardware and the split.",
+    "related": [
+      "cpu-offload",
+      "vram",
+      "llama-cpp",
+      "expert-streaming"
+    ]
+  },
+  {
+    "id": "cpu-offload",
+    "term": "CPU offload",
+    "aka": [
+      "n-cpu-moe",
+      "ncmoe"
+    ],
+    "category": "memory",
+    "short": "Keeping part of a model in system memory to use less GPU memory. Depending on the engine, the CPU can do that work or the engine can move data to the GPU when it is needed.",
+    "why": "It can let a bigger model run, at a cost that depends on how much work or data has to cross between the two.",
+    "related": [
+      "gpu-offload",
+      "expert-streaming",
+      "host-ram",
+      "mixture-of-experts"
+    ]
+  },
+  {
+    "id": "expert-streaming",
+    "term": "Expert streaming",
+    "aka": [
+      "expert offload"
+    ],
+    "category": "memory",
+    "short": "Keeping experts outside GPU memory and transferring selected ones to the GPU as they are needed. An engine can cache or prefetch experts to avoid some transfers.",
+    "why": "It trades GPU memory for transfer work. Speed depends on the link, which experts are reused and how early they can be fetched.",
+    "related": [
+      "cpu-offload",
+      "mixture-of-experts",
+      "unified-memory",
+      "memory-bandwidth"
+    ]
+  },
+  {
+    "id": "disk-vs-memory-size",
+    "term": "Size on disk and size in memory",
+    "aka": [
+      "footprint"
+    ],
+    "category": "memory",
+    "short": "The model file size and the amount of memory needed to run it are different figures. An engine might map or unpack weights, and also needs buffers and room for the conversation cache.",
+    "why": "A file that fits within the advertised memory capacity of a machine can still require more room at runtime.",
+    "related": [
+      "kv-cache",
+      "oom",
+      "weights",
+      "gpu-memory-utilisation"
+    ]
+  },
+  {
+    "id": "swap",
+    "term": "Swap",
+    "aka": [
+      "swap file",
+      "paging"
+    ],
+    "category": "memory",
+    "short": "Storage set aside for memory pages the operating system can move out of RAM. It can be a file, a partition or a memory backed device.",
+    "why": "Swap gives the system more room to handle pressure, but having to fetch many swapped pages from a slow device can make a model run much more slowly.",
+    "related": [
+      "swappiness",
+      "oom",
+      "host-ram",
+      "livelock"
+    ]
+  },
+  {
+    "id": "swappiness",
+    "term": "Swappiness",
+    "aka": [
+      "vm.swappiness"
+    ],
+    "category": "memory",
+    "short": "A Linux setting from 0 to 200 that controls the relative preference for swapping pages versus reclaiming file backed memory. The default is 60.",
+    "why": "Zero delays swapping until memory is especially tight. The right setting depends on the speed of swap storage and the workload.",
+    "related": [
+      "swap",
+      "uvm",
+      "livelock",
+      "oom"
+    ]
+  },
+  {
+    "id": "page-cache",
+    "term": "Page cache",
+    "aka": [
+      "file cache"
+    ],
+    "category": "memory",
+    "short": "RAM the operating system uses to keep file data handy after it has been read. The operating system can reclaim it when other work needs memory.",
+    "why": "A second model load can be faster if the weights are still cached. Dropping caches forces later reads to fetch the missing data again.",
+    "related": [
+      "host-ram",
+      "swap",
+      "mmap"
+    ]
+  },
+  {
+    "id": "mmap",
+    "term": "mmap",
+    "aka": [
+      "memory mapping"
+    ],
+    "category": "memory",
+    "short": "Mapping a file into a process's address space. A model loader can use this to have the operating system fetch weights a page at a time as they are touched.",
+    "why": "It can reduce upfront reading and let processes share file data in memory. Accessing pages that are not cached still takes time.",
+    "related": [
+      "page-cache",
+      "llama-cpp",
+      "weight-loading"
+    ]
+  },
+  {
+    "id": "ecc",
+    "term": "ECC memory",
+    "aka": [
+      "error correcting code memory"
+    ],
+    "category": "memory",
+    "short": "Memory with extra information used to detect errors and correct some of them, such as a single flipped bit.",
+    "why": "It helps protect long runs from silent errors. Check what a product protects, because correction inside a memory chip is different from system level ECC.",
+    "related": [
+      "vram",
+      "gddr-lpddr-hbm"
+    ]
+  },
+  {
+    "id": "gddr-lpddr-hbm",
+    "term": "GDDR, LPDDR and HBM",
+    "aka": [
+      "memory types",
+      "LPDDR5X",
+      "GDDR7"
+    ],
+    "category": "memory",
+    "short": "GDDR is designed for graphics bandwidth, LPDDR for low power, and HBM stacks memory chips with a very wide connection.",
+    "why": "The type influences bandwidth, but the actual rate also depends on the memory generation, number of channels and the processor's connection to them.",
+    "related": [
+      "memory-bandwidth",
+      "unified-memory",
+      "vram"
+    ]
+  },
+  {
+    "id": "ddr4-ddr5",
+    "term": "DDR4 and DDR5",
+    "aka": [
+      "system RAM generations"
+    ],
+    "category": "memory",
+    "short": "Two generations of system memory. DDR5 supports higher transfer rates than DDR4, along with changes to how a module is organised.",
+    "why": "For CPU inference, compare the memory bandwidth of the complete machine. The memory generation is only one part of it.",
+    "related": [
+      "host-ram",
+      "memory-channels",
+      "memory-bandwidth"
+    ]
+  },
+  {
+    "id": "memory-channels",
+    "term": "Memory channels",
+    "aka": [
+      "dual channel",
+      "channel count"
+    ],
+    "category": "memory",
+    "short": "Independent pathways between a processor and its memory. More of them running at once means more total bandwidth, like opening more checkout lanes in a shop.",
+    "why": "One of the underlying reasons a server or a purpose built chip reaches bandwidth figures a normal desktop cannot.",
+    "related": [
+      "memory-bandwidth",
+      "ddr4-ddr5",
+      "gddr-lpddr-hbm"
+    ]
+  }
+]

@@ -1,0 +1,653 @@
+[
+  {
+    "id": "token",
+    "term": "Token",
+    "aka": [
+      "tokens"
+    ],
+    "category": "foundations",
+    "short": "A unit of text a language model reads or writes. A token can be a whole word, part of a word, a space or punctuation. The tokenizer gives each token a number.",
+    "why": "Generation speed and context limits are commonly counted in tokens, so a word count gives you only a rough idea of how much room you need.",
+    "related": [
+      "tokenisation",
+      "tokens-per-second",
+      "context-window"
+    ]
+  },
+  {
+    "id": "tokenisation",
+    "term": "Tokenisation",
+    "aka": [
+      "tokenizer",
+      "tokeniser"
+    ],
+    "category": "foundations",
+    "short": "The step that splits raw text into tokens and turns them into numbers the model can read. Decoding does the reverse for the tokens the model writes.",
+    "why": "Different tokenizers can split the same sentence into different numbers of tokens.",
+    "related": [
+      "token",
+      "vocabulary"
+    ]
+  },
+  {
+    "id": "vocabulary",
+    "term": "Vocabulary",
+    "aka": [
+      "vocab size"
+    ],
+    "category": "foundations",
+    "short": "The list of tokens a tokenizer can represent, with a number for each one. A model is built for a particular vocabulary, though it can be extended by adapting the model too.",
+    "why": "More entries can let a tokenizer represent some text in fewer tokens, but the model needs room to represent those extra entries.",
+    "related": [
+      "token",
+      "tokenisation",
+      "embedding"
+    ]
+  },
+  {
+    "id": "embedding",
+    "term": "Embedding",
+    "aka": [
+      "embedding layer",
+      "token embedding"
+    ],
+    "category": "foundations",
+    "short": "For a text model, the token embedding is a lookup table that turns each token number into a list of numbers the model can work with.",
+    "why": "These learned numbers are the starting point. Later layers adjust the representation using information from the surrounding text.",
+    "related": [
+      "token",
+      "vocabulary",
+      "hidden-size"
+    ]
+  },
+  {
+    "id": "parameters",
+    "term": "Parameters",
+    "aka": [
+      "params"
+    ],
+    "category": "foundations",
+    "short": "The numbers a model adjusts during training and then uses to make predictions.",
+    "why": "Parameter count gives a rough idea of size. What the model learned also depends on its training, and speed depends on how it uses those parameters and how you run it.",
+    "related": [
+      "weights",
+      "billions-of-parameters",
+      "active-parameters"
+    ]
+  },
+  {
+    "id": "billions-of-parameters",
+    "term": "Billions of parameters",
+    "aka": [
+      "27B",
+      "B count",
+      "model size in B"
+    ],
+    "category": "foundations",
+    "short": "A name like 27B describes a model with about 27 billion parameters.",
+    "why": "Two models with the same total can do different amounts of work per token. A sparse model, for instance, uses only some of its experts for any one token.",
+    "related": [
+      "parameters",
+      "active-parameters",
+      "mixture-of-experts"
+    ]
+  },
+  {
+    "id": "weights",
+    "term": "Weights",
+    "aka": [
+      "model weights",
+      "open weights"
+    ],
+    "category": "foundations",
+    "short": "The learned numbers a model uses to turn its input into a prediction. Downloaded model weights usually come with separate information telling the engine how to use them.",
+    "why": "The number of weights and how they are stored are a big part of how much space a model takes.",
+    "related": [
+      "parameters",
+      "checkpoint",
+      "activations",
+      "safetensors"
+    ]
+  },
+  {
+    "id": "activations",
+    "term": "Activations",
+    "aka": [
+      "weights vs activations"
+    ],
+    "category": "foundations",
+    "short": "The intermediate numbers produced as input passes through the model's layers. They depend on the input, while the weights stay the same from one request to the next.",
+    "why": "Activations and weights can be stored at different precisions. Some compression methods examine activations to work out where rounding the weights would do the most damage.",
+    "related": [
+      "weights",
+      "w4a16"
+    ]
+  },
+  {
+    "id": "checkpoint",
+    "term": "Checkpoint",
+    "aka": [
+      "model checkpoint"
+    ],
+    "category": "foundations",
+    "short": "A saved snapshot of a model's learned state. A training checkpoint can also hold the information needed to resume training.",
+    "why": "Checkpoints of the same design can differ because they were saved at different points in training or prepared for different uses.",
+    "related": [
+      "weights",
+      "safetensors",
+      "abliterated-model",
+      "quantisation"
+    ]
+  },
+  {
+    "id": "shard",
+    "term": "Shard",
+    "aka": [
+      "shard index",
+      "safetensors index"
+    ],
+    "category": "foundations",
+    "short": "One of the files that holds part of a large checkpoint. In a sharded Transformers checkpoint, an index maps each model parameter to the file that holds it.",
+    "why": "The index lets you check that every expected file is present. It does not tell you whether the contents arrived intact.",
+    "related": [
+      "checkpoint",
+      "safetensors",
+      "verify-download"
+    ]
+  },
+  {
+    "id": "safetensors",
+    "term": "Safetensors",
+    "aka": [
+      ".safetensors"
+    ],
+    "category": "foundations",
+    "short": "A file format for storing model tensors as data. Unlike a pickle checkpoint, the format has no instructions to execute when it is read.",
+    "why": "The extension tells you the container format. It does not tell you the precision of the stored weights.",
+    "related": [
+      "weights",
+      "gguf",
+      "checkpoint"
+    ]
+  },
+  {
+    "id": "hugging-face",
+    "term": "Hugging Face Hub",
+    "aka": [
+      "Hugging Face",
+      "HF",
+      "the hub"
+    ],
+    "category": "foundations",
+    "short": "Hugging Face's site for publishing and downloading machine learning models, datasets and demos.",
+    "why": "A model's Hub repository can hold the weights, settings and documentation needed to run it.",
+    "related": [
+      "checkpoint",
+      "open-weight",
+      "model-card"
+    ]
+  },
+  {
+    "id": "model-card",
+    "term": "Model card",
+    "aka": [
+      "README on the model page"
+    ],
+    "category": "foundations",
+    "short": "The page that describes a model. It can explain what the model was built for, how it was trained and evaluated, and which licence applies.",
+    "why": "Look there for limitations and usage instructions, including the prompt format or settings the publisher tested.",
+    "related": [
+      "hugging-face",
+      "chat-template",
+      "licence"
+    ]
+  },
+  {
+    "id": "hidden-size",
+    "term": "Hidden size",
+    "aka": [
+      "model dimension",
+      "d_model"
+    ],
+    "category": "model-shape",
+    "short": "How many numbers represent a token in the main stream through a model's layers.",
+    "why": "It helps determine model size. The memory cost of caching a token also depends on the attention layout, which has its own head counts and dimensions.",
+    "related": [
+      "embedding",
+      "layer",
+      "intermediate-size"
+    ]
+  },
+  {
+    "id": "intermediate-size",
+    "term": "Intermediate size",
+    "aka": [
+      "feed forward size",
+      "MLP width"
+    ],
+    "category": "model-shape",
+    "short": "The width inside the feed forward part of a layer. In a typical Transformer block, that part widens the token's representation before projecting it back down.",
+    "why": "With everything else held equal, increasing this width adds parameters and arithmetic to the feed forward part.",
+    "related": [
+      "hidden-size",
+      "layer",
+      "expert"
+    ]
+  },
+  {
+    "id": "layer",
+    "term": "Layer",
+    "aka": [
+      "block",
+      "transformer layer"
+    ],
+    "category": "model-shape",
+    "short": "One stage of processing in a model. A Transformer stacks blocks so that each block works on the representation produced by the previous one.",
+    "why": "Adding blocks adds stages of computation. How much slower the model runs depends on what those blocks do and how the engine runs them.",
+    "related": [
+      "hidden-size",
+      "attention",
+      "dense-layer"
+    ]
+  },
+  {
+    "id": "dense-layer",
+    "term": "Dense layer",
+    "aka": [
+      "fully connected layer",
+      "linear layer"
+    ],
+    "category": "model-shape",
+    "short": "A fully connected layer combines all the input features to produce each output feature. A Transformer's feed forward block uses layers like this separately at each token position.",
+    "why": "A mixture of experts often replaces the shared feed forward block with a set of alternatives and routes each token to some of them.",
+    "related": [
+      "layer",
+      "expert",
+      "mixture-of-experts",
+      "intermediate-size"
+    ]
+  },
+  {
+    "id": "dense-model",
+    "term": "Dense model",
+    "aka": [
+      "dense"
+    ],
+    "category": "model-shape",
+    "short": "In the comparison with mixture of experts, a dense model uses the same feed forward blocks for each token. There is no router picking a subset of experts.",
+    "why": "A dense model and a mixture of experts with the same number of weights can have different computation and memory needs.",
+    "related": [
+      "mixture-of-experts",
+      "active-parameters",
+      "parameters"
+    ]
+  },
+  {
+    "id": "mixture-of-experts",
+    "term": "Mixture of experts",
+    "aka": [
+      "MoE",
+      "sparse model"
+    ],
+    "category": "model-shape",
+    "short": "A model that routes each token through a selection of parameter blocks called experts. Other parts of the model can still run for every token.",
+    "why": "The model can have many more parameters than it uses for a single token. The weights still need to be available somewhere when the router calls for them.",
+    "related": [
+      "expert",
+      "router",
+      "active-parameters",
+      "routed-expert",
+      "shared-expert"
+    ]
+  },
+  {
+    "id": "active-parameters",
+    "term": "Active parameters per token",
+    "aka": [
+      "active params",
+      "A3B",
+      "A10B"
+    ],
+    "category": "model-shape",
+    "short": "How many parameters a mixture of experts model uses to process one token, including the chosen experts and work shared by all tokens. The fraction varies by model.",
+    "why": "It helps estimate work per token. Speed also depends on memory traffic, routing and how many requests run together.",
+    "related": [
+      "mixture-of-experts",
+      "billions-of-parameters",
+      "dense-model"
+    ]
+  },
+  {
+    "id": "expert",
+    "term": "Expert",
+    "aka": [
+      "experts"
+    ],
+    "category": "model-shape",
+    "short": "One of the separate parameter blocks inside a mixture of experts model. Its role is learned during training. The name does not tell you what kinds of tokens it will handle.",
+    "why": "To find out whether an expert specialises, you have to measure how the model uses it.",
+    "related": [
+      "mixture-of-experts",
+      "router",
+      "routed-expert",
+      "shared-expert"
+    ]
+  },
+  {
+    "id": "router",
+    "term": "Router",
+    "aka": [
+      "gating network",
+      "gate"
+    ],
+    "category": "model-shape",
+    "short": "The part of a mixture of experts model that scores experts for a token. Those scores help choose which experts run and how much their outputs count.",
+    "why": "Routing choices affect both the result and how work is spread across experts or devices.",
+    "related": [
+      "expert",
+      "mixture-of-experts",
+      "top-k-routing"
+    ]
+  },
+  {
+    "id": "top-k-routing",
+    "term": "Top k routing",
+    "aka": [
+      "experts per token",
+      "num_experts_per_tok"
+    ],
+    "category": "model-shape",
+    "short": "A rule that picks the k highest scoring eligible experts for a token. In Mixtral 8x7B, the router picks two out of eight in each layer.",
+    "why": "The model is trained with a routing setup. Increasing the number of experts at inference adds work, and any effect on quality has to be tested.",
+    "related": [
+      "router",
+      "expert",
+      "active-parameters"
+    ]
+  },
+  {
+    "id": "routed-expert",
+    "term": "Routed expert",
+    "aka": [
+      "routed experts"
+    ],
+    "category": "model-shape",
+    "short": "An expert the router chooses conditionally, only for the tokens it thinks that expert suits. Most experts in a sparse model are routed.",
+    "why": "Storing the experts takes memory, but for each token the model skips the work of running the unselected experts.",
+    "related": [
+      "expert",
+      "shared-expert",
+      "router"
+    ]
+  },
+  {
+    "id": "shared-expert",
+    "term": "Shared expert",
+    "aka": [
+      "always on expert"
+    ],
+    "category": "model-shape",
+    "short": "An expert that runs for every token regardless of what the router decides, sitting alongside the routed ones.",
+    "why": "Some designs use shared experts to learn patterns common across tokens, leaving the routed experts more room to learn different work.",
+    "related": [
+      "routed-expert",
+      "expert",
+      "mixture-of-experts"
+    ]
+  },
+  {
+    "id": "attention",
+    "term": "Attention",
+    "aka": [
+      "self attention"
+    ],
+    "category": "model-shape",
+    "short": "A way for a model to combine information from different token positions, with a weight for how much each position contributes. A causal model can use the current token and the earlier tokens its attention pattern allows.",
+    "why": "Full attention has to consider more positions as the input grows. This can make long prompts expensive to process and long conversations expensive to cache.",
+    "related": [
+      "attention-head",
+      "kv-cache",
+      "full-vs-linear-attention",
+      "context-window"
+    ]
+  },
+  {
+    "id": "attention-head",
+    "term": "Attention head",
+    "aka": [
+      "heads",
+      "num_attention_heads"
+    ],
+    "category": "model-shape",
+    "short": "One of several attention computations that run alongside one another in a layer. Each can learn to use different parts of the token representations.",
+    "why": "The layer combines their outputs so it can draw on several patterns of relationships at once.",
+    "related": [
+      "attention",
+      "key-value-head",
+      "head-dimension",
+      "grouped-query-attention"
+    ]
+  },
+  {
+    "id": "key-value-head",
+    "term": "Key value head",
+    "aka": [
+      "KV head",
+      "num_key_value_heads"
+    ],
+    "category": "model-shape",
+    "short": "A set of keys and values used by one or more query heads. Keys help determine which positions to pay attention to, and values carry the information to combine.",
+    "why": "Sharing these heads lets the model store less data per token in the attention cache.",
+    "related": [
+      "attention-head",
+      "grouped-query-attention",
+      "kv-cache"
+    ]
+  },
+  {
+    "id": "grouped-query-attention",
+    "term": "Grouped query attention",
+    "aka": [
+      "GQA"
+    ],
+    "category": "model-shape",
+    "short": "An attention design that divides query heads into groups. Each group shares one set of keys and values.",
+    "why": "It saves cache memory compared with giving each query head its own keys and values. The original study found quality close to that of regular multihead attention in its tests.",
+    "related": [
+      "key-value-head",
+      "attention-head",
+      "kv-cache",
+      "mla"
+    ]
+  },
+  {
+    "id": "head-dimension",
+    "term": "Head dimension",
+    "aka": [
+      "head_dim"
+    ],
+    "category": "model-shape",
+    "short": "The number of values in a vector used by one attention head.",
+    "why": "The size and number of key and value heads help determine how much room their cached data takes per token.",
+    "related": [
+      "attention-head",
+      "kv-cache",
+      "hidden-size"
+    ]
+  },
+  {
+    "id": "mla",
+    "term": "MLA",
+    "aka": [
+      "multi head latent attention"
+    ],
+    "category": "model-shape",
+    "short": "Multihead latent attention stores a compact representation of the keys and values. The attention calculation uses it in place of caching a full set for each head.",
+    "why": "It can shrink the cache substantially, leaving more memory for long conversations or multiple requests.",
+    "related": [
+      "kv-cache",
+      "grouped-query-attention",
+      "attention",
+      "context-window"
+    ]
+  },
+  {
+    "id": "full-vs-linear-attention",
+    "term": "Full attention and linear attention",
+    "aka": [
+      "linear attention"
+    ],
+    "category": "model-shape",
+    "short": "Full causal attention considers all positions up to and including the current token. In recurrent forms of linear attention, each new token updates a fixed size summary used in place of those individual positions.",
+    "why": "Linear attention can make long sequences cheaper to process. How much recall a model retains depends on its design and the task.",
+    "related": [
+      "attention",
+      "hybrid-model",
+      "sparse-attention",
+      "context-window"
+    ]
+  },
+  {
+    "id": "sparse-attention",
+    "term": "Sparse attention",
+    "aka": [
+      "sparse attention indexer"
+    ],
+    "category": "model-shape",
+    "short": "Attention that uses only part of the possible pairs of token positions. It might look at a window of nearby tokens or choose positions using scores.",
+    "why": "Reading fewer positions can cut the work on long inputs. The selection rule determines what information any one layer can reach.",
+    "related": [
+      "attention",
+      "full-vs-linear-attention",
+      "kernel"
+    ]
+  },
+  {
+    "id": "hybrid-model",
+    "term": "Hybrid model",
+    "aka": [
+      "hybrid attention"
+    ],
+    "category": "model-shape",
+    "short": "A model that combines different types of sequence processing. For example, a model might use full attention in some layers and recurrent updates in others.",
+    "why": "The mixture can preserve some direct access to earlier tokens while reducing the amount of attention state the engine has to keep.",
+    "related": [
+      "full-vs-linear-attention",
+      "layer",
+      "mamba",
+      "attention"
+    ]
+  },
+  {
+    "id": "mamba",
+    "term": "Mamba",
+    "aka": [
+      "state space model",
+      "SSM"
+    ],
+    "category": "model-shape",
+    "short": "A family of models based on selective state space layers. Each new token updates a running state that carries information forward.",
+    "why": "During generation the state stays the same size as the sequence grows, so Mamba layers do not need a key and value cache that grows with every token.",
+    "related": [
+      "hybrid-model",
+      "full-vs-linear-attention",
+      "gdn",
+      "prefix-caching"
+    ]
+  },
+  {
+    "id": "gdn",
+    "term": "GDN",
+    "aka": [
+      "gated delta network"
+    ],
+    "category": "model-shape",
+    "short": "Gated DeltaNet, a recurrent layer that uses a gate and a delta rule to update its running state as each token comes in.",
+    "why": "It can be combined with full attention in a hybrid model, giving some layers a state that stays the same size as the conversation grows.",
+    "related": [
+      "mamba",
+      "hybrid-model",
+      "speculative-decoding",
+      "degeneration"
+    ]
+  },
+  {
+    "id": "rope",
+    "term": "RoPE",
+    "aka": [
+      "rotary position embedding"
+    ],
+    "category": "model-shape",
+    "short": "Rotary position embedding. It rotates attention's query and key vectors based on token position, so their comparison contains information about how far apart the tokens are.",
+    "why": "Changing the rotation schedule can help extend a model beyond its training length. How well it uses that extra context needs to be tested.",
+    "related": [
+      "context-window",
+      "embedding",
+      "attention"
+    ]
+  },
+  {
+    "id": "context-window",
+    "term": "Context window",
+    "aka": [
+      "max context",
+      "max-model-len"
+    ],
+    "category": "model-shape",
+    "short": "The amount of working context a model can use at once, counted in tokens. The budget often covers your input and the reply as it is generated.",
+    "why": "A larger window makes room for more files or conversation history before you have to choose what to include.",
+    "related": [
+      "context-length",
+      "kv-cache",
+      "context-compaction",
+      "rope"
+    ]
+  },
+  {
+    "id": "context-length",
+    "term": "Context length",
+    "aka": [
+      "sequence length"
+    ],
+    "category": "model-shape",
+    "short": "The number of tokens in the context being discussed. It can mean the length of the current request or, in a model specification, the maximum length the model supports.",
+    "why": "For a speed test, report the actual prompt and output lengths so readers know how much work the server had to do.",
+    "related": [
+      "context-window",
+      "prefill",
+      "ttft"
+    ]
+  },
+  {
+    "id": "context-compaction",
+    "term": "Context compaction",
+    "aka": [
+      "compaction",
+      "summarisation"
+    ],
+    "category": "model-shape",
+    "short": "Reducing the context of an ongoing session, often by replacing older turns with a shorter summary.",
+    "why": "It makes room for more input and output. Details left out of a summary are no longer available from that summary alone.",
+    "related": [
+      "context-window",
+      "prefix-caching",
+      "cache-hit-rate",
+      "context-pressure"
+    ]
+  },
+  {
+    "id": "context-pressure",
+    "term": "Context window pressure",
+    "aka": [
+      "running out of context"
+    ],
+    "category": "model-shape",
+    "short": "A session is close to filling the model's context window, leaving little room for another turn or a long answer.",
+    "why": "The client may need to shorten the history or the next input to keep going. Summarising older turns can lose details you still need.",
+    "related": [
+      "context-window",
+      "context-compaction",
+      "agentic-loop"
+    ]
+  }
+]

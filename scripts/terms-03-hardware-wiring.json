@@ -1,0 +1,819 @@
+[
+  {
+    "id": "cuda",
+    "term": "CUDA",
+    "aka": [
+      "CUDA toolkit"
+    ],
+    "category": "chips",
+    "short": "NVIDIA's platform for running general purpose calculations on its GPUs. It includes a programming model, tools and libraries.",
+    "why": "An AI engine that requires CUDA depends on this software stack and a compatible NVIDIA GPU.",
+    "related": [
+      "kernel",
+      "cuda-cores",
+      "tensor-cores",
+      "compute-capability"
+    ]
+  },
+  {
+    "id": "cuda-cores",
+    "term": "CUDA cores",
+    "aka": [
+      "shader cores"
+    ],
+    "category": "chips",
+    "short": "NVIDIA's name for arithmetic units that handle ordinary GPU instructions. Many work in parallel under the control of larger units called streaming multiprocessors.",
+    "why": "A core count gives some idea of the available hardware. The instruction mix and how well the program keeps the units busy also affect speed.",
+    "related": [
+      "tensor-cores",
+      "sm",
+      "cuda"
+    ]
+  },
+  {
+    "id": "tensor-cores",
+    "term": "Tensor cores",
+    "aka": [],
+    "category": "chips",
+    "short": "Specialised GPU units that multiply and accumulate blocks of numbers used in matrix operations. The numeric formats they support depend on the chip generation.",
+    "why": "They accelerate a major part of neural network computation. A model can store weights in one format while a kernel uses another for its arithmetic.",
+    "related": [
+      "cuda-cores",
+      "precision",
+      "tflops",
+      "sm"
+    ]
+  },
+  {
+    "id": "sm",
+    "term": "SM",
+    "aka": [
+      "streaming multiprocessor"
+    ],
+    "category": "chips",
+    "short": "A streaming multiprocessor, one of the GPU's groups of execution units, registers and shared memory. It schedules and runs groups of threads.",
+    "why": "The SM count helps determine how much work the GPU can run in parallel. Compute capability describes features rather than how many SMs the chip has.",
+    "related": [
+      "cuda-cores",
+      "tensor-cores",
+      "compute-capability"
+    ]
+  },
+  {
+    "id": "compute-capability",
+    "term": "Compute capability",
+    "aka": [
+      "sm_90",
+      "SM90",
+      "sm_120",
+      "SM121"
+    ],
+    "category": "chips",
+    "short": "A version such as 12.1 that identifies the features a CUDA GPU supports. Software build targets use names such as sm_121 for the corresponding machine code.",
+    "why": "Engine support depends on which targets were built and whether compatible code can be loaded or compiled for the chip.",
+    "related": [
+      "sm",
+      "cuda",
+      "kernel",
+      "gb10"
+    ]
+  },
+  {
+    "id": "kernel",
+    "term": "Kernel",
+    "aka": [
+      "GPU kernel",
+      "compute kernel"
+    ],
+    "category": "chips",
+    "short": "A function launched on the GPU, where many threads can run it in parallel. A kernel might multiply weights or compute attention.",
+    "why": "Choosing a kernel matters for performance and hardware support. Two kernels can do the same job with different data formats or memory costs.",
+    "related": [
+      "cuda",
+      "marlin",
+      "compute-capability",
+      "autotune",
+      "jit-compile"
+    ]
+  },
+  {
+    "id": "jit-compile",
+    "term": "JIT compile",
+    "aka": [
+      "just in time compilation"
+    ],
+    "category": "chips",
+    "short": "Just in time compilation builds machine code while a program runs. For example, the CUDA driver can compile virtual PTX instructions for the GPU it finds.",
+    "why": "The first use can pay a compilation cost. Report cold startup or first request separately from steady performance when that delay matters.",
+    "related": [
+      "kernel",
+      "cold-and-warm",
+      "autotune"
+    ]
+  },
+  {
+    "id": "autotune",
+    "term": "Autotune",
+    "aka": [
+      "kernel autotuning",
+      "AutoTuner"
+    ],
+    "category": "chips",
+    "short": "Measuring alternative kernels or configurations and choosing one for a particular operation and input shape.",
+    "why": "Tuning can add startup or warmup work. Some tools cache their choices and reuse them on later runs.",
+    "related": [
+      "kernel",
+      "autotune-lottery",
+      "jit-compile",
+      "weight-loading"
+    ]
+  },
+  {
+    "id": "autotune-lottery",
+    "term": "Autotune lottery",
+    "aka": [
+      "boot lottery"
+    ],
+    "category": "method",
+    "short": "An informal term for speed differences that can arise when separate tuning runs choose different kernels for the same workload.",
+    "why": "When comparing configurations, record the warmup and tuning conditions. Repeated runs help show whether the measured gap is stable.",
+    "related": [
+      "autotune",
+      "baseline",
+      "ab-test",
+      "kernel"
+    ]
+  },
+  {
+    "id": "gb10",
+    "term": "GB10",
+    "aka": [
+      "Grace Blackwell Superchip",
+      "DGX Spark"
+    ],
+    "category": "chips",
+    "short": "NVIDIA's Grace Blackwell chip used in DGX Spark. It combines an Arm CPU and a Blackwell GPU that can use shared system memory.",
+    "why": "The shared memory can fit large models. Capacity and memory bandwidth are separate specifications, so a model that fits can still run slowly.",
+    "related": [
+      "soc",
+      "unified-memory",
+      "nvfp4",
+      "compute-capability",
+      "memory-bandwidth"
+    ]
+  },
+  {
+    "id": "soc",
+    "term": "SoC",
+    "aka": [
+      "system on chip"
+    ],
+    "category": "chips",
+    "short": "System on chip. A design that integrates several parts of a computer, such as CPU cores, graphics or memory controllers, on one chip.",
+    "why": "Some designs give the CPU and GPU direct access to shared memory. That depends on the memory design as well as which components are integrated.",
+    "related": [
+      "unified-memory",
+      "gb10",
+      "host-ram"
+    ]
+  },
+  {
+    "id": "tdp",
+    "term": "TDP",
+    "aka": [
+      "thermal design power"
+    ],
+    "category": "chips",
+    "short": "Thermal design power, a power figure in watts used to size a cooling system under specified conditions.",
+    "why": "It helps compare cooling needs. Actual power use and noise depend on the workload and the machine, and short boosts can exceed the design figure.",
+    "related": [
+      "max-q",
+      "cooling",
+      "gpu-clock"
+    ]
+  },
+  {
+    "id": "max-q",
+    "term": "Max-Q",
+    "aka": [],
+    "category": "chips",
+    "short": "NVIDIA's name for a set of laptop technologies that manage performance, power, heat and battery life.",
+    "why": "It can include shifting power between the CPU and GPU. The laptop's design and settings affect what it delivers.",
+    "related": [
+      "tdp",
+      "gpu-clock",
+      "cooling"
+    ]
+  },
+  {
+    "id": "cooling",
+    "term": "Blower and flow through cooling",
+    "aka": [
+      "GPU cooling"
+    ],
+    "category": "chips",
+    "short": "Two ways of moving air through a graphics card's cooler. A blower usually exhausts heated air out the rear bracket. Flow through designs let air pass through part of the card and into the case.",
+    "why": "In a machine with several cards, check where the heated air goes and how much clearance each cooler needs.",
+    "related": [
+      "tdp",
+      "gpu-clock"
+    ]
+  },
+  {
+    "id": "gpu-clock",
+    "term": "GPU clock",
+    "aka": [
+      "clock speed"
+    ],
+    "category": "chips",
+    "short": "The frequency at which the GPU or one of its parts is running. It can change with load, temperature and power limits.",
+    "why": "Checking clock speed and the reason for a slowdown can help explain why the same model runs at different speeds.",
+    "related": [
+      "tdp",
+      "cooling",
+      "max-q"
+    ]
+  },
+  {
+    "id": "pcie",
+    "term": "PCIe",
+    "aka": [
+      "PCIe lanes",
+      "x16"
+    ],
+    "category": "wiring",
+    "short": "PCI Express, a link used to connect devices such as graphics cards and SSDs. A link can join several lanes, as in an x16 connection.",
+    "why": "At the same PCIe generation, more lanes give more bandwidth. The negotiated generation and lane count matter when data crosses the link.",
+    "related": [
+      "nvlink",
+      "host-ram",
+      "cpu-offload"
+    ]
+  },
+  {
+    "id": "nvlink",
+    "term": "NVLink",
+    "aka": [],
+    "category": "wiring",
+    "short": "NVIDIA's high speed interconnect, used to link supported GPUs and, in some systems, CPUs and GPUs.",
+    "why": "Support depends on the exact hardware. It has appeared on data centre products and on some GeForce cards, including the RTX 3090.",
+    "related": [
+      "pcie",
+      "tensor-parallelism",
+      "roce",
+      "all-reduce"
+    ]
+  },
+  {
+    "id": "tensor-parallelism",
+    "term": "Tensor parallelism",
+    "aka": [
+      "TP",
+      "tensor-parallel-size",
+      "TP2"
+    ],
+    "category": "wiring",
+    "short": "Splitting large tensors and their calculations across devices so the devices each process part of a layer and exchange results.",
+    "why": "It can distribute a model that is too big for one device. Frequent communication makes the speed and latency of the link important.",
+    "related": [
+      "pipeline-parallelism",
+      "all-reduce",
+      "nccl",
+      "world-size",
+      "roce"
+    ]
+  },
+  {
+    "id": "pipeline-parallelism",
+    "term": "Pipeline parallelism",
+    "aka": [
+      "PP"
+    ],
+    "category": "wiring",
+    "short": "A different way to split a model: hand whole groups of layers to different chips in sequence, like an assembly line, and pass the work along.",
+    "why": "It needs far less chatter between the chips than tensor parallelism, but it can leave chips idle waiting for the previous stage unless it is carefully managed.",
+    "related": [
+      "tensor-parallelism",
+      "world-size",
+      "layer"
+    ]
+  },
+  {
+    "id": "world-size",
+    "term": "World size",
+    "aka": [
+      "WORLD_SIZE",
+      "number of processes"
+    ],
+    "category": "wiring",
+    "short": "The number of processes in a distributed group. A process rank identifies one member of that group. A node rank identifies a machine, which can run several processes.",
+    "why": "Participants need to agree on group size and have distinct ranks. A mismatch can cause errors or a wait at startup.",
+    "related": [
+      "tensor-parallelism",
+      "rendezvous",
+      "nccl"
+    ]
+  },
+  {
+    "id": "nccl",
+    "term": "NCCL",
+    "aka": [
+      "NVIDIA Collective Communications Library"
+    ],
+    "category": "wiring",
+    "short": "NVIDIA Collective Communications Library. It provides operations for exchanging and combining data across NVIDIA GPUs in one machine or across a network.",
+    "why": "A split model can use it to combine partial results. Its logs can help diagnose communication failures after you check that the workers started correctly.",
+    "related": [
+      "tensor-parallelism",
+      "all-reduce",
+      "rendezvous",
+      "zombie-peer",
+      "roce"
+    ]
+  },
+  {
+    "id": "all-reduce",
+    "term": "All reduce",
+    "aka": [
+      "allreduce"
+    ],
+    "category": "wiring",
+    "short": "An operation that combines values from all participants, for example by adding them, and gives every participant the combined result.",
+    "why": "Some tensor parallel layers use it to join partial results. How much time it takes depends on the data size and the links in the group.",
+    "related": [
+      "nccl",
+      "tensor-parallelism",
+      "roce",
+      "memory-bandwidth"
+    ]
+  },
+  {
+    "id": "rdma",
+    "term": "RDMA",
+    "aka": [
+      "remote direct memory access"
+    ],
+    "category": "wiring",
+    "short": "Remote direct memory access lets network hardware transfer data to or from a registered memory region on another machine without having the remote CPU copy the data.",
+    "why": "It can reduce transfer overhead and latency for networked GPUs or other distributed workloads. Ordinary network transports can also work when their overhead is acceptable.",
+    "related": [
+      "roce",
+      "nccl",
+      "all-reduce",
+      "ethernet-200gbe"
+    ]
+  },
+  {
+    "id": "roce",
+    "term": "RoCE",
+    "aka": [
+      "RDMA over Converged Ethernet",
+      "RoCEv2"
+    ],
+    "category": "wiring",
+    "short": "RDMA over Converged Ethernet. It carries direct memory transfers over Ethernet using capable adapters. RoCEv2 uses UDP/IP and can be routed.",
+    "why": "It offers RDMA on Ethernet networks. Adapter support and the network configuration determine whether the path works as intended.",
+    "related": [
+      "rdma",
+      "nccl",
+      "ethernet-200gbe",
+      "mtu",
+      "gid-index"
+    ]
+  },
+  {
+    "id": "ethernet-200gbe",
+    "term": "200 GbE",
+    "aka": [
+      "200 gigabit ethernet"
+    ],
+    "category": "wiring",
+    "short": "Ethernet with a nominal rate of 200 gigabits per second. Useful data throughput is lower once protocol overhead is counted.",
+    "why": "It can help move data between machines running one model. Whether the split pays off depends on the communication pattern, latency and how much capacity it adds.",
+    "related": [
+      "roce",
+      "rdma",
+      "tensor-parallelism",
+      "all-reduce"
+    ]
+  },
+  {
+    "id": "mtu",
+    "term": "MTU",
+    "aka": [
+      "maximum transmission unit",
+      "path MTU"
+    ],
+    "category": "wiring",
+    "short": "Maximum transmission unit. For IP, it is the largest packet a link can carry without fragmentation. The smallest such limit along a path sets the path MTU.",
+    "why": "Larger packets can reduce overhead. A packet too big for part of the path may be fragmented or dropped.",
+    "related": [
+      "roce",
+      "ethernet-200gbe",
+      "nccl"
+    ]
+  },
+  {
+    "id": "gid-index",
+    "term": "GID index",
+    "aka": [
+      "NCCL_IB_GID_INDEX"
+    ],
+    "category": "wiring",
+    "short": "An index selecting an entry in an RDMA port's table of global identifiers. Entries can correspond to different addresses or RoCE versions.",
+    "why": "Some software can select a suitable entry automatically. If you set an index by hand, it needs to select an entry appropriate for that link.",
+    "related": [
+      "roce",
+      "nccl",
+      "network-interface"
+    ]
+  },
+  {
+    "id": "network-interface",
+    "term": "Network interface",
+    "aka": [
+      "interface name",
+      "NCCL_SOCKET_IFNAME"
+    ],
+    "category": "wiring",
+    "short": "An operating system's connection point for network traffic. It can represent a physical port or a virtual device, and the operating system gives it a name.",
+    "why": "Some distributed tools ask which named interface to use. The same interface name from a guide may refer to a different device on your machine.",
+    "related": [
+      "roce",
+      "nccl",
+      "gid-index",
+      "recipe"
+    ]
+  },
+  {
+    "id": "rendezvous",
+    "term": "Rendezvous",
+    "aka": [
+      "master address",
+      "master port"
+    ],
+    "category": "wiring",
+    "short": "The startup step where distributed workers find one another and form a group. A launcher can use an agreed address and port, plus a job identifier, to do this.",
+    "why": "If the job settings disagree or a participant is missing, the group can fail to form or time out.",
+    "related": [
+      "zombie-peer",
+      "nccl",
+      "world-size",
+      "worker-first"
+    ]
+  },
+  {
+    "id": "zombie-peer",
+    "term": "Zombie peer",
+    "aka": [
+      "leftover worker",
+      "stale worker"
+    ],
+    "category": "failures",
+    "short": "An informal name for a process left over from a previous distributed run. It can keep using resources or hold a port the new run expects.",
+    "why": "Check which process owns the port and which workers belong to the current run when diagnosing a launch conflict.",
+    "related": [
+      "rendezvous",
+      "nccl",
+      "worker-first",
+      "docker"
+    ]
+  },
+  {
+    "id": "worker-first",
+    "term": "Cluster launch order",
+    "aka": [
+      "launch order"
+    ],
+    "category": "wiring",
+    "short": "The sequence in which a distributed service starts its head and worker processes. It depends on the launcher: for example, Ray's manual setup starts the head before the workers join.",
+    "why": "Use the order specified for your launcher, and check that all expected ranks have joined before sending requests.",
+    "related": [
+      "rendezvous",
+      "zombie-peer",
+      "nccl",
+      "world-size"
+    ]
+  },
+  {
+    "id": "vllm",
+    "term": "vLLM",
+    "aka": [],
+    "category": "engines",
+    "short": "An open source engine for serving language models. It loads model weights, schedules requests and can spread work across several GPUs or machines.",
+    "why": "It can share cache memory efficiently across requests and expose a model through an API.",
+    "related": [
+      "sglang",
+      "llama-cpp",
+      "inference-engine",
+      "openai-compatible",
+      "tensor-parallelism"
+    ]
+  },
+  {
+    "id": "sglang",
+    "term": "SGLang",
+    "aka": [],
+    "category": "engines",
+    "short": "A serving framework for language and multimodal models. It includes a scheduler, prefix caching and support for several speculative decoding methods.",
+    "why": "Its cache and scheduling choices affect how it handles different mixes of prompts and concurrent requests.",
+    "related": [
+      "vllm",
+      "llama-cpp",
+      "radix-cache",
+      "dspark",
+      "inference-engine"
+    ]
+  },
+  {
+    "id": "llama-cpp",
+    "term": "llama.cpp",
+    "aka": [
+      "llama-server"
+    ],
+    "category": "engines",
+    "short": "An open source C and C++ inference project that can run language models on CPUs and GPUs. It loads GGUF models and includes command line tools and an HTTP server.",
+    "why": "It can run on many kinds of hardware, including systems that do not have a supported discrete GPU.",
+    "related": [
+      "gguf",
+      "ollama",
+      "vllm",
+      "inference-engine",
+      "mmap"
+    ]
+  },
+  {
+    "id": "ollama",
+    "term": "Ollama",
+    "aka": [],
+    "category": "engines",
+    "short": "A tool for downloading and running models, with a command line, desktop app and API for local use. It also has optional cloud features.",
+    "why": "It gives other apps one interface for sending prompts to models you have installed.",
+    "related": [
+      "llama-cpp",
+      "lm-studio",
+      "gguf"
+    ]
+  },
+  {
+    "id": "lm-studio",
+    "term": "LM Studio",
+    "aka": [],
+    "category": "engines",
+    "short": "A desktop app for finding, loading and chatting with local models. It supports runtimes including llama.cpp and MLX on supported hardware.",
+    "why": "Besides the chat interface, it can expose a local API that other apps and scripts can call.",
+    "related": [
+      "ollama",
+      "llama-cpp",
+      "gguf"
+    ]
+  },
+  {
+    "id": "mlx",
+    "term": "MLX",
+    "aka": [],
+    "category": "engines",
+    "short": "Apple's array and machine learning framework designed for Apple Silicon. It offers CPU and GPU operations over shared memory.",
+    "why": "Tools can use it to train or run models while sharing data between the processors without explicit copies.",
+    "related": [
+      "cuda",
+      "inference-engine",
+      "unified-memory"
+    ]
+  },
+  {
+    "id": "tensorrt",
+    "term": "TensorRT and TensorRT-LLM",
+    "aka": [
+      "TensorRT",
+      "TensorRT-LLM",
+      "trtllm"
+    ],
+    "category": "engines",
+    "short": "TensorRT optimises trained models for inference on NVIDIA GPUs and can compile them into engines. NVIDIA also provides a related toolkit for running language models.",
+    "why": "Some deployments build an engine ahead of time. The language model toolkit also supports a PyTorch backend, so the workflow depends on which one you use.",
+    "related": [
+      "vllm",
+      "modelopt",
+      "kernel",
+      "inference-engine"
+    ]
+  },
+  {
+    "id": "comfyui",
+    "term": "ComfyUI",
+    "aka": [],
+    "category": "engines",
+    "short": "An application for connecting processing steps as nodes in a visual workflow. The steps can load models, generate media or transform inputs and outputs.",
+    "why": "The same workflow can record the steps for producing images, video, audio or other outputs with supported nodes.",
+    "related": [
+      "inference-engine",
+      "gpu-memory-utilisation"
+    ]
+  },
+  {
+    "id": "inference-engine",
+    "term": "Engine, harness and model",
+    "aka": [
+      "inference engine",
+      "the three layers"
+    ],
+    "category": "engines",
+    "short": "The model defines the learned computation. The engine runs it. An agent harness coordinates the conversation and any tools around it, whether it calls the engine locally or over an API.",
+    "why": "These parts can change independently. Knowing which one handled a step helps you locate the cause when the result is wrong.",
+    "related": [
+      "vllm",
+      "agent-harness",
+      "weights",
+      "openai-compatible"
+    ]
+  },
+  {
+    "id": "openai-compatible",
+    "term": "OpenAI compatible endpoint",
+    "aka": [
+      "OpenAI compatible API",
+      "/v1/chat/completions"
+    ],
+    "category": "engines",
+    "short": "An endpoint that implements part of the OpenAI API format, such as chat completions. The server can be run by a local engine or another provider.",
+    "why": "A client can reuse the same request format for supported features. Check which routes, fields and behaviours the server implements.",
+    "related": [
+      "inference-engine",
+      "streaming",
+      "tool-calling",
+      "served-model-name"
+    ]
+  },
+  {
+    "id": "served-model-name",
+    "term": "Served model name",
+    "aka": [
+      "--served-model-name",
+      "/v1/models"
+    ],
+    "category": "engines",
+    "short": "The name a server advertises for a model and accepts in requests. In vLLM it can be configured separately from the checkpoint path.",
+    "why": "Use the advertised label to address the model. Check the server configuration and checkpoint revision to identify the weights behind that label.",
+    "related": [
+      "openai-compatible",
+      "self-description",
+      "inference-engine"
+    ]
+  },
+  {
+    "id": "docker",
+    "term": "Docker",
+    "aka": [
+      "container"
+    ],
+    "category": "engines",
+    "short": "A tool for packaging applications and their dependencies into images and running them as containers.",
+    "why": "A container makes it easier to use the same application stack on compatible machines. Host architecture, drivers and devices can still affect what works.",
+    "related": [
+      "image-digest",
+      "bind-mount",
+      "zombie-peer",
+      "recipe"
+    ]
+  },
+  {
+    "id": "image-digest",
+    "term": "Image digest",
+    "aka": [
+      "pinned by digest",
+      "sha256 digest"
+    ],
+    "category": "engines",
+    "short": "A fingerprint for exact container content. A digest can identify one image manifest or an index that points to images for different platforms.",
+    "why": "Pinning the digest keeps the reference tied to that content even if a tag is later moved.",
+    "related": [
+      "docker",
+      "recipe",
+      "regression"
+    ]
+  },
+  {
+    "id": "bind-mount",
+    "term": "Bind mount",
+    "aka": [
+      "volume mount",
+      "-v"
+    ],
+    "category": "engines",
+    "short": "Making a file or folder from the host machine appear inside a container, so the software inside sees your files instead of only its own.",
+    "why": "This is how weights get into a container without baking them in, and how a one file patch reaches somebody else's image without rebuilding it.",
+    "related": [
+      "docker",
+      "image-digest",
+      "patch"
+    ]
+  },
+  {
+    "id": "patch",
+    "term": "Patch",
+    "aka": [
+      "hand patched image"
+    ],
+    "category": "engines",
+    "short": "A set of changes applied to a version of software. A patch can fix a bug or add support while you are still using that version.",
+    "why": "Record what the patch changes and what release it applies to, so the result can be reproduced or checked against a later release.",
+    "related": [
+      "bind-mount",
+      "docker",
+      "kernel",
+      "recipe"
+    ]
+  },
+  {
+    "id": "tmux",
+    "term": "tmux",
+    "aka": [
+      "terminal multiplexer"
+    ],
+    "category": "engines",
+    "short": "A terminal multiplexer. It runs terminal sessions you can detach from and reattach to, including after an SSH connection closes.",
+    "why": "Work inside a session can keep running on the host while you disconnect, as long as that host and its tmux server stay running.",
+    "related": [
+      "ssh",
+      "docker"
+    ]
+  },
+  {
+    "id": "ssh",
+    "term": "SSH",
+    "aka": [
+      "secure shell"
+    ],
+    "category": "engines",
+    "short": "Secure Shell, a protocol and command for connecting to another machine over an encrypted channel. It can authenticate users with keys or other supported methods.",
+    "why": "You can use it to start a remote shell, run a command or forward traffic to a service.",
+    "related": [
+      "tmux",
+      "api-key",
+      "tunnel"
+    ]
+  },
+  {
+    "id": "tunnel",
+    "term": "Tunnel",
+    "aka": [
+      "port forward",
+      "SSH tunnel"
+    ],
+    "category": "engines",
+    "short": "A connection that carries other traffic between two points. With SSH port forwarding, connecting to a local port can send traffic to a service reachable from the SSH server.",
+    "why": "SSH authenticates the tunnel connection. Any separate checks on who is allowed to call the service come from how the tunnel and service are configured.",
+    "related": [
+      "ssh",
+      "api-key",
+      "openai-compatible"
+    ]
+  },
+  {
+    "id": "api-key",
+    "term": "API key",
+    "aka": [
+      "API credential"
+    ],
+    "category": "engines",
+    "short": "A credential issued for calling an API. Many services expect it in a request header and use it to decide what the caller is allowed to do.",
+    "why": "A missing or invalid key can produce an authentication error even while the service itself is running.",
+    "related": [
+      "tunnel",
+      "openai-compatible",
+      "environment-variable"
+    ]
+  },
+  {
+    "id": "environment-variable",
+    "term": "Environment variable",
+    "aka": [
+      "env var"
+    ],
+    "category": "engines",
+    "short": "A named value available to a process, often supplied when it starts and passed to child processes.",
+    "why": "It lets you pass configuration without hard coding it. Keep secrets private because other processes with sufficient access can still read a process environment.",
+    "related": [
+      "api-key",
+      "docker"
+    ]
+  },
+  {
+    "id": "weight-loading",
+    "term": "Weight loading",
+    "aka": [
+      "load time",
+      "boot"
+    ],
+    "category": "engines",
+    "short": "The work of reading or mapping a model's weight files and preparing the data where the engine will use it.",
+    "why": "Large checkpoints can take time to load. A restart can still benefit from cached files, so record cold and warm load times separately.",
+    "related": [
+      "mmap",
+      "one-variable-at-a-time",
+      "jit-compile",
+      "page-cache"
+    ]
+  }
+]

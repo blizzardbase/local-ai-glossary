@@ -1,0 +1,16 @@
+{
+  "license": "MIT",
+  "name": "ai-glossary",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Plain English glossary of local AI terminology, as an installable offline PWA.",
+  "scripts": {
+    "build": "python3 scripts/build-terms.py && python3 scripts/make-icons.py",
+    "check": "python3 scripts/build-terms.py && node --check public/app.js && node --check public/sw.js && node scripts/check-pwa.mjs && node scripts/test-search.mjs && node scripts/test-api.mjs",
+    "dev": "python3 -m http.server 4173 --bind 127.0.0.1 --directory public"
+  },
+  "engines": {
+    "node": ">=20.11"
+  }
+}

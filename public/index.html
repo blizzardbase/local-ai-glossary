@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Local AI Glossary</title>
+<meta name="description" content="Plain English definitions for local AI terminology. Works offline.">
+<meta name="theme-color" content="#faf9f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AI Glossary">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top" id="top">
+  <div class="bar">
+    <button class="brand" id="brandBtn" type="button" aria-label="Go to search">
+      <span class="brandMark" aria-hidden="true"></span>
+      <span class="brandText">Local AI<span class="brandThin"> Glossary</span></span>
+    </button>
+    <span class="count" id="termCount"></span>
+  </div>
+  <div class="searchWrap">
+    <svg class="searchIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+    <input
+      id="search"
+      type="search"
+      inputmode="search"
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck="false"
+      enterkeyhint="search"
+      placeholder="Search 0 terms"
+      aria-label="Search terms">
+    <button class="clear" id="clearBtn" type="button" aria-label="Clear search" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+  <section id="viewBrowse" class="view">
+    <div id="results" class="results" role="region" aria-live="polite"></div>
+    <div id="categories" class="cats"></div>
+  </section>
+
+  <section id="viewCards" class="view" hidden>
+    <div class="cardsTop">
+      <div class="cardsMeta">
+        <span id="cardProgress">0 of 0</span>
+        <span class="dot" aria-hidden="true">&middot;</span>
+        <span id="cardScope">All terms</span>
+      </div>
+      <button class="ghost" id="reshuffle" type="button">Reshuffle</button>
+    </div>
+    <div class="cardStage">
+      <button class="card" id="card" type="button" aria-live="polite">
+        <span class="cardHint" id="cardHint">Tap to reveal</span>
+        <span class="cardTerm" id="cardTerm"></span>
+        <span class="cardBody" id="cardBody" hidden></span>
+      </button>
+    </div>
+    <div class="cardActions">
+      <button class="mark unknown" id="markUnknown" type="button">Still learning</button>
+      <button class="mark known" id="markKnown" type="button">Known</button>
+    </div>
+    <div class="cardsFoot">
+      <span id="cardStats"></span>
+      <button class="linkish" id="resetProgress" type="button">Reset progress</button>
+    </div>
+  </section>
+
+  <section id="viewAbout" class="view" hidden>
+    <div class="about">
+      <h2>About this glossary</h2>
+      <p>The terms come from running AI models on local hardware: serving, shrinking, speeding up and checking them. The definitions have not all been reviewed by an expert, so check anything that matters to you.</p>
+      <h3>How to read a definition</h3>
+      <p>Two or three lines saying what it is, then one line saying why anyone cares. If a definition needs more than that, it was two terms.</p>
+      <h3>Install it on an iPhone</h3>
+      <ol>
+        <li>Open this page in Safari or another browser that offers Add to Home Screen.</li>
+        <li>Tap the share button, the square with the arrow coming out of it.</li>
+        <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+        <li>Tap <strong>Add</strong>.</li>
+      </ol>
+      <p class="muted">Open the app while you are online. It works offline once your browser has saved the app and its definitions.</p>
+      <h3>Ask AI</h3>
+      <p>When a search finds nothing, you can send the term to a server side function that asks Claude and answers in the same style. Those answers are labelled as generated live, because nobody has checked them. They need signal.</p>
+      <h3>Flashcards</h3>
+      <p>Shuffle, tap to reveal, mark known or still learning. Progress is remembered on this device only. Marking things known narrows the deck to what is left.</p>
+      <div class="aboutMeta" id="aboutMeta"></div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabs" id="tabs" role="tablist">
+  <button class="tab active" data-view="browse" role="tab" aria-selected="true" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+    <span>Browse</span>
+  </button>
+  <button class="tab" data-view="cards" role="tab" aria-selected="false" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v11"/></svg>
+    <span>Cards</span>
+  </button>
+  <button class="tab" data-view="about" role="tab" aria-selected="false" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8v.5"/></svg>
+    <span>About</span>
+  </button>
+</nav>
+
+<script src="/app.js"></script>
+</body>
+</html>
